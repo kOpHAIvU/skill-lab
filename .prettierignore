@@ -5,3 +5,6 @@ docs
 # Third-party skills are kept byte for byte
 fixtures
 registry
+.next
+out
+vendor

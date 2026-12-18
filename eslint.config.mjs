@@ -5,7 +5,18 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/**', '**/dist/**', 'docs/**', 'fixtures/**', 'registry/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      '**/dist/**',
+      'apps/site/.next/**',
+      'apps/site/out/**',
+      'apps/site/next-env.d.ts',
+      'docs/**',
+      'fixtures/**',
+      'registry/**',
+    ],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,

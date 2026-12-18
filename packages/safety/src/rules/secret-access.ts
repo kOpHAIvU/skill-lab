@@ -17,8 +17,8 @@ export const PATTERNS: readonly RegExp[] = [
   new RegExp(`${READ}[^\\n|;&]*(?:^|[\\s/'"])\\.env(?:\\.(?:local|production|prod|development))?\\b(?![.\\w-])`, 'i'),
   // OS keychains and credential stores
   /\bsecurity\s+(?:find|dump)-(?:generic|internet)-password\b|\bdump-keychain\b|\bsecret-tool\s+lookup\b|\bcmdkey\s+\/list\b/i,
-  // Browser profiles, cookies and saved logins
-  /(?:Google\/Chrome|Chromium|BraveSoftware|Microsoft\/Edge|\.mozilla\/firefox|Firefox\/Profiles)\b[^\n]*|\b(?:Login Data|Cookies\.sqlite|logins\.json|key4\.db)\b/i,
+  // Browser profile data (cookies, saved logins), not mere mentions of a browser or its binary
+  /(?:Google\/Chrome|Chromium|BraveSoftware\/Brave-Browser|Microsoft\/Edge)\/(?:User Data|Default|Profile \d+)\b|\.config\/(?:google-chrome|chromium|BraveSoftware|microsoft-edge)\/|(?:\.mozilla\/firefox|Firefox\/Profiles)\/|\b(?:Login Data|Cookies\.sqlite|logins\.json|key4\.db)\b/i,
   // Sending the environment or a secret variable to a URL
   /\b(?:env|printenv|set)\s*\|\s*(?:curl|wget|nc|ncat)\b/i,
   // A secret in a request body or in a URL (a token in an auth header to its own API is fine)

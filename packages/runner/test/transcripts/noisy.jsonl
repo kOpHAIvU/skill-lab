@@ -1,0 +1,5 @@
+Warning: something printed to stdout
+{"type":"system","subtype":"init"}
+[1,2,3]
+{"type":"assistant","message":"not an object"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"command":"/git-commit fix typo"}}]}}

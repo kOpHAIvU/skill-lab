@@ -29,7 +29,9 @@ describe('usage', () => {
     [['bogus'], 'Unknown command'],
     [['lint'], 'one path'],
     [['lint', '.', '--format', 'xml'], 'Unknown format'],
-    [['check', '.', '--level', '2'], 'Level 2 is not available yet'],
+    [['check', '.', '--level', '2'], 'Level 2 runs Claude'],
+    [['check', '.', '--level', '7', '--dry-run'], 'Unknown level: 7'],
+    [['lint', '.', '--dry-run'], 'lint runs G1 only'],
     [['lint', '.', '--nope'], "Unknown option '--nope'"],
   ])('exits 2 for %j', async (args, message) => {
     const root = await fixture({ 'skills/a/SKILL.md': skillMd('a') });
@@ -39,6 +41,50 @@ describe('usage', () => {
   it('exits 2 when there is no skill under the path', async () => {
     const root = await fixture({ 'README.md': '# x\n' });
     expect((await run(['lint', '.'], root)).out).toContain('No SKILL.md');
+  });
+});
+
+describe('--dry-run', () => {
+  it('plans from .skill-lab.yml without calling Claude, and says why levels are skipped', async () => {
+    const root = await fixture({
+      'skills/a/SKILL.md': skillMd('a'),
+      '.skill-lab.yml': 'skills: [{ path: skills/a, category: write-spec }]\nlevel: 3\n',
+    });
+    const { code, out } = await run(['check', '.', '--dry-run'], root);
+    expect(code).toBe(0);
+    expect(out).toContain('Plan: level 3, goals trigger, quality');
+    expect(out).toContain('skills/a (write-spec)');
+    expect(out).toContain('L3 skipped:');
+    expect(out).toContain('Total: 0 runs');
+  });
+
+  it('prints the plan as JSON', async () => {
+    const root = await fixture({ 'skills/a/SKILL.md': skillMd('a') });
+    const { code, out } = await run(['check', '.', '--level', '1', '--dry-run', '--format', 'json'], root);
+    expect(code).toBe(0);
+    expect(JSON.parse(out)).toMatchObject({ level: 1, skills: [{ path: 'skills/a' }], budget: { max_runs: 120 } });
+  });
+
+  it('reports every problem in .skill-lab.yml with exit code 2', async () => {
+    const root = await fixture({
+      'skills/a/SKILL.md': skillMd('a'),
+      '.skill-lab.yml': 'skills: [{ path: skills/a }]\nlevel: 9\nbudget: { max_runs: 0 }\n',
+    });
+    const { code, out } = await run(['check', '.', '--dry-run'], root);
+    expect(code).toBe(2);
+    expect(out).toContain('level: must be <= 4');
+    expect(out).toContain('budget.max_runs: must be >= 1');
+  });
+
+  it('refuses a level above 0 without --dry-run, even from the config', async () => {
+    const root = await fixture({
+      'skills/a/SKILL.md': skillMd('a'),
+      '.skill-lab.yml': 'skills: [{ path: skills/a }]\nlevel: 2\n',
+    });
+    expect(await run(['check', '.'], root)).toMatchObject({
+      code: 2,
+      out: expect.stringContaining('Level 2 runs Claude'),
+    });
   });
 });
 

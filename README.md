@@ -39,3 +39,16 @@ npm run check   # lint (ESLint + Prettier), typecheck, tests
 npm run build   # static export of the site to apps/site/out
 npm run dev -w @skill-lab/site
 ```
+
+## Checking a skill
+
+Until the CLI is published as `npx skill-lab`, run it from a checkout:
+
+```bash
+npm run skill-lab -- lint path/to/skill                 # G1 lint rules
+npm run skill-lab -- check path/to/repo --level 0       # G0 safety screen + G1, every skill under the path
+npm run skill-lab -- check . --format sarif --out skill-lab.sarif --fix-patch fixes.diff
+```
+
+Exit codes: 0 every gate passed, 1 a gate failed, 2 usage error. The patch holds only `mechanical` fixes; apply it with
+`git apply fixes.diff`.

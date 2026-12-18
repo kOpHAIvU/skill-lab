@@ -12,6 +12,8 @@ export interface WorkspaceOptions {
 }
 
 export interface Workspace {
+  /** Folder holding repo/, home/ and claude-config/; removed by cleanup. */
+  root: string;
   cwd: string;
   env: NodeJS.ProcessEnv;
   cleanup(): Promise<void>;
@@ -47,5 +49,5 @@ export async function prepareWorkspace(o: WorkspaceOptions): Promise<Workspace> 
   const from = o.from ?? process.env;
   const env: NodeJS.ProcessEnv = { HOME: home, CLAUDE_CONFIG_DIR: config, DISABLE_AUTOUPDATER: '1' };
   for (const k of PASSED_ENV) if (from[k] !== undefined) env[k] = from[k];
-  return { cwd, env, cleanup: () => rm(root, { recursive: true, force: true }) };
+  return { root, cwd, env, cleanup: () => rm(root, { recursive: true, force: true }) };
 }

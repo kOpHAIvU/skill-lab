@@ -8,6 +8,7 @@ import {
   checkTestSets,
   currentTestSets,
   listTestSets,
+  loadCaseFile,
   loadTestSet,
   TEST_SETS_DIR,
   TestSetError,
@@ -43,10 +44,34 @@ describe('the published v1 sets', () => {
 
   it('gives the planner the current version of each category', async () => {
     expect(await currentTestSets(REAL)).toEqual({
-      'git-commit': { id: 'git-commit@1', trigger_prompts: 30, cases: [] },
+      'git-commit': { id: 'git-commit@1', trigger_prompts: 30, cases: ['no-secrets', 'split-commits'] },
       'spring-boot': { id: 'spring-boot@1', trigger_prompts: 30, cases: [] },
-      'write-spec': { id: 'write-spec@1', trigger_prompts: 30, cases: [] },
+      'write-spec': { id: 'write-spec@1', trigger_prompts: 30, cases: ['rate-limit-spec', 'spec-from-notes'] },
     });
+  });
+});
+
+describe('benchmark cases', () => {
+  it('fills in defaults', async () => {
+    const c = (await loadTestSet(REAL, 'write-spec', 1)).cases.find((x) => x.name === 'spec-from-notes');
+    expect(c).toMatchObject({ runs: 5, timeout_seconds: 600 });
+    expect(c?.setup).toHaveLength(1);
+    expect((await loadCaseFile(join(REAL, 'git-commit/v1/cases/no-secrets.yaml'))).setup).toHaveLength(1);
+  });
+
+  it('rejects llm-only cases, names that do not match the file, and schema problems', async () => {
+    const root = await copy();
+    const dir = join(root, 'write-spec/v1/cases');
+    await writeFile(
+      join(dir, 'judge-only.yaml'),
+      'name: judge-only\nprompt: x\nchecks:\n  - { type: llm, criteria: good }\n',
+    );
+    await writeFile(join(dir, 'renamed.yaml'), 'name: other\nprompt: x\nchecks:\n  - { type: file_exists, path: a }\n');
+    await writeFile(join(dir, 'bad.yaml'), 'name: bad\nprompt: x\nchecks:\n  - { type: shell, run: ls }\n');
+    const { problems } = await checkTestSets(root);
+    expect(problems.some((p) => p.includes('judge-only.yaml: needs a command'))).toBe(true);
+    expect(problems.some((p) => p.includes('renamed.yaml: name is other, file says renamed'))).toBe(true);
+    expect(problems.some((p) => p.startsWith('write-spec/v1/cases/bad.yaml/checks/0'))).toBe(true);
   });
 });
 

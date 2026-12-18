@@ -4,6 +4,8 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import type { ErrorObject, ValidateFunction } from 'ajv';
 import { parse } from 'yaml';
 import type { TestSetInfo } from '@skill-lab/planner';
+import { CASE_DEFAULTS, caseProblems, type BenchCase } from '@skill-lab/runner';
+import caseSchema from './schemas/case.schema.json' with { type: 'json' };
 import competitionSchema from './schemas/competition.schema.json' with { type: 'json' };
 import promptsSchema from './schemas/prompts.schema.json' with { type: 'json' };
 import thresholdsSchema from './schemas/thresholds.schema.json' with { type: 'json' };
@@ -32,6 +34,8 @@ export interface TestSet {
   prompts: SetPrompt[];
   competition: CompetitionSkill[];
   thresholds: { g2: { recall: number; precision: number } };
+  /** L4 benchmark cases from cases/*.yaml, by name; empty until the category has some. */
+  cases: BenchCase[];
 }
 
 /** A file that does not parse or does not match its schema; every problem is listed. */
@@ -87,7 +91,8 @@ export async function loadTestSet(root: string, category: string, version: numbe
   const competition = (await readYaml(dir, 'competition.yaml', label, problems)) as
     { skills: CompetitionSkill[] } | undefined;
   const thresholds = (await readYaml(dir, 'thresholds.yaml', label, problems)) as TestSet['thresholds'] | undefined;
-  if (!prompts || !competition || !thresholds) throw new TestSetError(problems);
+  const cases = await loadCases(dir, label, problems);
+  if (!prompts || !competition || !thresholds || problems.length) throw new TestSetError(problems);
   return {
     category,
     version,
@@ -97,7 +102,59 @@ export async function loadTestSet(root: string, category: string, version: numbe
     prompts: prompts.prompts,
     competition: competition.skills,
     thresholds,
+    cases,
   };
+}
+
+const validateCase = ajv.compile(caseSchema);
+const CASE_FILE = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.ya?ml$/;
+
+/** Reads and checks one case file; the file name must be `<name>.yaml`. Throws TestSetError with every problem. */
+export async function loadCaseFile(path: string, label = path): Promise<BenchCase> {
+  const problems: string[] = [];
+  const file = path.split(/[\\/]/).pop() ?? path;
+  const m = CASE_FILE.exec(file);
+  if (!m) throw new TestSetError([`${label}: case files are named <name>.yaml in kebab-case`]);
+  let value: unknown;
+  try {
+    value = parse(await readFile(path, 'utf8'));
+  } catch (e) {
+    throw new TestSetError([
+      `${label}: ${(e as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : `not valid YAML: ${(e as Error).message.split('\n')[0]}`}`,
+    ]);
+  }
+  if (!validateCase(value)) throw new TestSetError((validateCase.errors ?? []).map((e) => describe(label, e)));
+  const raw = value as Omit<BenchCase, 'setup' | 'runs' | 'timeout_seconds'> & Partial<BenchCase>;
+  const c: BenchCase = {
+    ...raw,
+    setup: raw.setup ?? [],
+    runs: raw.runs ?? CASE_DEFAULTS.runs,
+    timeout_seconds: raw.timeout_seconds ?? CASE_DEFAULTS.timeout_seconds,
+  };
+  if (c.name !== m[1]) problems.push(`${label}: name is ${c.name}, file says ${m[1]}`);
+  problems.push(...caseProblems(c).map((p) => `${label}: ${p}`));
+  if (problems.length) throw new TestSetError(problems);
+  return c;
+}
+
+/** cases/<name>.yaml of one test-set version; problems are collected, not thrown. */
+async function loadCases(dir: string, label: string, problems: string[]): Promise<BenchCase[]> {
+  let names: string[];
+  try {
+    names = (await readdir(join(dir, 'cases'))).filter((n) => !n.startsWith('.')).sort();
+  } catch {
+    return [];
+  }
+  const out: BenchCase[] = [];
+  for (const file of names) {
+    try {
+      out.push(await loadCaseFile(join(dir, 'cases', file), `${label}/cases/${file}`));
+    } catch (e) {
+      if (!(e instanceof TestSetError)) throw e;
+      problems.push(...e.problems);
+    }
+  }
+  return out;
 }
 
 const subdirs = async (path: string) => {
@@ -139,8 +196,7 @@ export async function currentTestSets(root: string): Promise<Record<string, Test
     const newest = versions[0];
     if (newest === undefined) continue;
     const set = await loadTestSet(root, category, newest);
-    // Benchmark cases (cases/*.yaml) arrive with L4 in P1b.
-    out[category] = { id: set.id, trigger_prompts: set.prompts.length, cases: [] };
+    out[category] = { id: set.id, trigger_prompts: set.prompts.length, cases: set.cases.map((c) => c.name) };
   }
   return out;
 }

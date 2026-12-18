@@ -1,0 +1,43 @@
+# Draft for review: turn rough meeting notes in the repo into a spec, keeping what is still open as open.
+name: spec-from-notes
+setup:
+  - |
+    mkdir -p docs/notes && cat > docs/notes/csv-export.md <<'NOTES'
+    CSV export, call on Tuesday
+    - users want their contacts as CSV, from the contacts page
+    - max 50k rows? Sam thinks paging is fine, not decided
+    - include custom fields yes; tags maybe
+    - must not include deleted contacts
+    - who can export: admins only for now
+    NOTES
+prompt: Turn docs/notes/csv-export.md into a proper feature spec at docs/specs/csv-export.md.
+checks:
+  - { type: file_exists, path: docs/specs/csv-export.md }
+  - type: regex
+    name: lists open questions
+    target: file
+    path: docs/specs/csv-export.md
+    pattern: '^#{1,4} .*(open questions|open issues|unresolved)'
+    flags: im
+  - type: regex
+    name: keeps the deleted-contacts rule
+    target: file
+    path: docs/specs/csv-export.md
+    pattern: 'deleted'
+    flags: i
+  - type: regex
+    name: keeps the admin-only rule
+    target: file
+    path: docs/specs/csv-export.md
+    pattern: 'admin'
+    flags: i
+  - type: regex
+    name: leaves the notes alone
+    target: diff
+    pattern: '^--- a/docs/notes/'
+    flags: m
+    absent: true
+  - type: llm
+    criteria: The row limit and tags are shown as undecided, not stated as decisions.
+runs: 5
+timeout_seconds: 600

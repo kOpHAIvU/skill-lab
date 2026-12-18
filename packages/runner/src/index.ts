@@ -4,3 +4,6 @@ export * from './schedule.js';
 export * from './stream.js';
 export * from './trigger.js';
 export * from './workspace.js';
+export * from './bench-case.js';
+export * from './bench.js';
+export * from './sandbox.js';

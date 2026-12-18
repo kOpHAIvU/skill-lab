@@ -14,7 +14,7 @@ import {
 import type { Skill } from '@skill-lab/lint-core';
 import { fixesFor, toPatch } from '@skill-lab/fixes';
 import { screen } from '@skill-lab/safety';
-import { failed, toJson, toSarif, toText } from './report.js';
+import { failed, toGithub, toJson, toSarif, toText } from './report.js';
 import type { Report, SkillReport } from './report.js';
 
 export type { Report, SkillReport } from './report.js';
@@ -26,7 +26,7 @@ Commands:
   check <path> --level 0   G0 safety screen and G1 lint (levels 1-4 arrive in later releases)
 
 Options:
-  --format text|json|sarif Output format (default: text)
+  --format <format>        text, json, sarif, or github (Actions annotations); default text
   --out <file>             Write the report to a file instead of stdout
   --fix-patch <file>       Write the mechanical fixes as a patch for \`git apply\`
   --root <dir>             Repo root for resolving references (default: nearest folder with .git)
@@ -40,7 +40,7 @@ export interface RunResult {
   out: string;
 }
 
-const FORMATS = ['text', 'json', 'sarif'] as const;
+const FORMATS = ['text', 'json', 'sarif', 'github'] as const;
 type Format = (typeof FORMATS)[number];
 
 const usageError = (message: string): RunResult => ({ code: 2, out: `${message}\n\n${usage}` });
@@ -119,7 +119,8 @@ export async function run(args: string[], cwd = process.cwd()): Promise<RunResul
     await writeFile(resolve(cwd, values['fix-patch']), patch);
   }
 
-  const text = format === 'json' ? toJson(report) : format === 'sarif' ? toSarif(report) : toText(report);
+  const render = { text: toText, json: toJson, sarif: toSarif, github: toGithub }[format];
+  const text = render(report);
   const code = failed(report) ? 1 : 0;
   if (values.out) {
     await writeFile(resolve(cwd, values.out), text);

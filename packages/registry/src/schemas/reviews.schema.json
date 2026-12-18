@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/reviews.schema.json",
+  "title": "registry/reviews.yaml",
+  "description": "Maintainer decisions on safety review findings and disputed verdicts (spec §8.2, §9.3). Changed only by reviewed pull requests.",
+  "type": "object",
+  "required": ["version", "reviews"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hash", "kind", "decision", "reviewer", "date", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "kind": { "enum": ["safety", "disputed-verdict"] },
+          "rule": { "type": "string", "description": "For safety reviews: the review rule cleared or upheld, e.g. safety/destructive-command." },
+          "decision": { "enum": ["cleared", "upheld"] },
+          "reviewer": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}$" },
+          "date": { "type": "string", "format": "date" },
+          "pr": { "type": "integer", "minimum": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    }
+  }
+}

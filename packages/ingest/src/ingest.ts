@@ -2,14 +2,19 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import type { Operator } from '@skill-lab/planner';
-import { checkResults, type Results, type TriggerStepResult } from '@skill-lab/qualify';
+import { checkResults, type BenchStepResult, type Results, type TriggerStepResult } from '@skill-lab/qualify';
 import {
+  readBaseline,
   readPool,
   readRuns,
   readSources,
+  writeBaseline,
   writePool,
   writeRuns,
+  type BaselineFile,
+  type BaselineRun,
   type PoolFile,
+  type PooledBenchRun,
   type PoolScore,
   type PooledRun,
   type RecordFix,
@@ -47,12 +52,72 @@ export interface SourceReport {
   no_results: number;
   deleted: number;
   waiting: number;
+  baseline_runs: number;
+  held: number;
 }
 
 export interface IngestReport {
   sources: SourceReport[];
   /** Pool files written, as `<hash>/<model>/<test-set>`. */
   pools: string[];
+  /** "Without skill" runs added to shared baselines, and how many of them were held as outliers. */
+  baseline_runs: number;
+  held: number;
+}
+
+/** A baseline needs this many usable runs before outliers are judged against it. */
+export const OUTLIER_MIN_RUNS = 10;
+/** Runs further than this many standard deviations from the pool, in cost or time, are held for review (spec §16). */
+export const OUTLIER_SD = 3;
+
+/** Why a new baseline run is an outlier against the usable runs already pooled, or undefined. */
+export function outlierReason(
+  run: Pick<BaselineRun, 'cost_usd' | 'duration_ms'>,
+  pool: BaselineRun[],
+): string | undefined {
+  const usable = pool.filter((r) => r.status === 'ok' && !r.held);
+  if (usable.length < OUTLIER_MIN_RUNS) return undefined;
+  const check = (label: string, value: number | null, values: number[]) => {
+    if (value === null || values.length < OUTLIER_MIN_RUNS) return undefined;
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length - 1));
+    if (sd === 0 || Math.abs(value - mean) <= OUTLIER_SD * sd) return undefined;
+    return `${label} ${value} is more than ${OUTLIER_SD} SD from the pool mean ${mean.toFixed(3)} (SD ${sd.toFixed(3)}).`;
+  };
+  return (
+    check(
+      'cost_usd',
+      run.cost_usd,
+      usable.flatMap((r) => (r.cost_usd === null ? [] : [r.cost_usd])),
+    ) ??
+    check(
+      'duration_ms',
+      run.duration_ms,
+      usable.map((r) => r.duration_ms),
+    )
+  );
+}
+
+function pooledBench(source: string, entry: RunEntry, step: BenchStepResult): PooledBenchRun[] {
+  return step.cases.flatMap((c) =>
+    c.runs.map((r) => {
+      const failed = r.checks.filter((k) => k.status === 'fail').map((k) => k.label);
+      return {
+        source,
+        run_id: entry.id,
+        attempt: entry.attempt,
+        case: c.name,
+        arm: r.arm,
+        status: r.status,
+        passed: r.passed,
+        cost_usd: r.cost_usd,
+        duration_ms: r.duration_ms,
+        ...(r.arm === 'with' ? { skill_used: r.skills_used.length > 0 } : {}),
+        ...(failed.length ? { failed_checks: failed } : {}),
+        ...(c.stopped_at !== null ? { stopped_at: c.stopped_at } : {}),
+      };
+    }),
+  );
 }
 
 const ourRun = (signerRepo: string) => (r: ApiRun) =>
@@ -123,7 +188,7 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
   );
   // Several sources can list the same repo (different paths); its runs are one history.
   const repos = [...new Map(sources.map((s) => [`${s.owner}/${s.repo}`, s])).values()];
-  const report: IngestReport = { sources: [], pools: [] };
+  const report: IngestReport = { sources: [], pools: [], baseline_runs: 0, held: 0 };
   const touched = new Map<string, { hash: string; model: string; test_set: string }>();
   const sets = new Map<string, TestSet>();
   const testSet = async (id: string) => {
@@ -138,7 +203,17 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
 
   for (const { owner, repo } of repos) {
     const source = `${owner}/${repo}`;
-    const rep: SourceReport = { source, new_runs: 0, ingested: 0, rejected: [], no_results: 0, deleted: 0, waiting: 0 };
+    const rep: SourceReport = {
+      source,
+      new_runs: 0,
+      ingested: 0,
+      rejected: [],
+      no_results: 0,
+      deleted: 0,
+      waiting: 0,
+      baseline_runs: 0,
+      held: 0,
+    };
     report.sources.push(rep);
     const file: RunsFile = await readRuns(o.registry, owner, repo);
     const byKey = new Map(file.runs.map((r) => [key(r.id, r.attempt), r]));
@@ -224,6 +299,21 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
         }
 
         const hashes: string[] = [];
+        const emptyPool = (s: Results['skills'][number], model: string, set: TestSet): PoolFile => ({
+          version: 1,
+          hash: s.hash,
+          skill: posix.basename(s.path),
+          path: s.path,
+          model,
+          test_set: set.id,
+          runs: [],
+          quick: [],
+          score: toScore(scoreTrigger(posix.basename(s.path), set.prompts, [], { thresholds: set.thresholds.g2 })),
+          fixes: [],
+          updated_at: now,
+        });
+        const sameRun = (x: { source: string; run_id: number; attempt: number }) =>
+          x.source === source && x.run_id === entry.id && x.attempt === entry.attempt;
         for (const s of results.skills) {
           hashes.push(s.hash);
           for (const [field, step] of [
@@ -233,23 +323,10 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
             if (!step) continue;
             const set = await testSet(step.test_set).catch(() => undefined);
             if (!set) continue;
-            const pool: PoolFile = (await readPool(o.registry, s.hash, step.model, step.test_set)) ?? {
-              version: 1,
-              hash: s.hash,
-              skill: posix.basename(s.path),
-              path: s.path,
-              model: step.model,
-              test_set: step.test_set,
-              runs: [],
-              quick: [],
-              score: toScore(scoreTrigger(posix.basename(s.path), set.prompts, [], { thresholds: set.thresholds.g2 })),
-              fixes: [],
-              updated_at: now,
-            };
+            const pool =
+              (await readPool(o.registry, s.hash, step.model, step.test_set)) ?? emptyPool(s, step.model, set);
             // The same run and attempt is pooled once, however often it is ingested.
-            if (!pool[field].some((x) => x.source === source && x.run_id === entry.id && x.attempt === entry.attempt)) {
-              pool[field].push(...pooled(source, entry, step));
-            }
+            if (!pool[field].some(sameRun)) pool[field].push(...pooled(source, entry, step));
             if (s.review?.model === step.model && s.review.fixes) {
               pool.fixes = [
                 ...pool.fixes.filter((f) => f.source !== 'L1'),
@@ -262,6 +339,65 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
               model: step.model,
               test_set: step.test_set,
             });
+          }
+
+          // L4: both arms into the skill's pool; "without skill" runs also into the shared baselines (spec §10.3).
+          const bench = s.benchmark;
+          const set = bench ? await testSet(bench.test_set).catch(() => undefined) : undefined;
+          if (bench && set) {
+            const pool =
+              (await readPool(o.registry, s.hash, bench.model, bench.test_set)) ?? emptyPool(s, bench.model, set);
+            pool.bench_runs ??= [];
+            if (!pool.bench_runs.some(sameRun)) pool.bench_runs.push(...pooledBench(source, entry, bench));
+            await writePool(o.registry, pool);
+            touched.set(`${s.hash}/${bench.model}/${bench.test_set}`, {
+              hash: s.hash,
+              model: bench.model,
+              test_set: bench.test_set,
+            });
+            for (const c of bench.cases) {
+              const without = c.runs.filter((r) => r.arm === 'without');
+              if (!without.length || !set.cases.some((x) => x.name === c.name)) continue;
+              const base: BaselineFile = (await readBaseline(o.registry, bench.model, bench.test_set, c.name)) ?? {
+                version: 1,
+                model: bench.model,
+                test_set: bench.test_set,
+                case: c.name,
+                runs: [],
+                updated_at: now,
+              };
+              if (base.runs.some(sameRun)) continue;
+              for (const r of without) {
+                const run: BaselineRun = {
+                  source,
+                  run_id: entry.id,
+                  attempt: entry.attempt,
+                  workflow_version: bench.workflow_version,
+                  created_at: results.created_at,
+                  status: r.status,
+                  passed: r.passed,
+                  cost_usd: r.cost_usd,
+                  duration_ms: r.duration_ms,
+                };
+                const held =
+                  r.status === 'ok'
+                    ? outlierReason(
+                        run,
+                        base.runs.filter((x) => x.workflow_version === bench.workflow_version),
+                      )
+                    : undefined;
+                if (held) {
+                  run.held = held;
+                  rep.held += 1;
+                  report.held += 1;
+                }
+                base.runs.push(run);
+                rep.baseline_runs += 1;
+                report.baseline_runs += 1;
+              }
+              base.updated_at = now;
+              await writeBaseline(o.registry, base);
+            }
           }
         }
         entry.state = 'ingested';

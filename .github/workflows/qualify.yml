@@ -105,7 +105,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           case "$CONFIG" in /*|*..*) echo "::error::config must be a path inside the repo"; exit 2 ;; esac
-          args=(qualify --root ../author --config "../author/$CONFIG" --summary ../summary.md)
+          args=(qualify --root ../author --config "../author/$CONFIG" --summary ../summary.md --sandbox docker)
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           else

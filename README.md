@@ -153,5 +153,11 @@ credentials:
 npm run skill-lab -- bench path/to/skill --case test-sets/write-spec/v1/cases/rate-limit-spec.yaml --model <model>
 ```
 
+In `qualify`, L4 runs per case in rounds and stops at 3 or 5 runs per arm once the outcome is one-sided (both arms
+all pass or all fail). The "without skill" arm is shared: ingest pools those runs from every author into
+`registry/baselines/<model>/<test-set>/<case>.json`, and a case with at least 10 usable runs for the same model and
+workflow version from the last 30 days runs only the "with skill" arm. Baseline runs more than 3 standard deviations
+from the pool in cost or time are held for review.
+
 `--sandbox docker` runs each run in a fresh container from `docker/bench.Dockerfile`, as your uid with all capabilities
 dropped, on an internal network whose only way out is an egress proxy allowing the model API and package registries.

@@ -292,3 +292,118 @@ describe('qualify', () => {
     expect(fetched).toEqual([`https://github.com/x/y@${ref}`]);
   });
 });
+
+describe('qualify L4', () => {
+  /**
+   * A stand-in claude script for benchmark runs: writes out.txt when the skill under test is installed, or, for a
+   * prompt with COUNTER:<file>, on every third call. Reviews answer with REVIEW.
+   */
+  const FAKE = `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const prompt = args[args.indexOf('-p') + 1] || '';
+const out = (o) => process.stdout.write(JSON.stringify(o) + '\\n');
+if (args.includes('--tools')) {
+  out({ type: 'result', subtype: 'success', is_error: false, result: ${JSON.stringify(REVIEW)}, total_cost_usd: 0.01 });
+  process.exit(0);
+}
+const counter = /COUNTER:(\\S+)/.exec(prompt);
+let write = fs.existsSync('.claude/skills/spec-writer/SKILL.md');
+if (counter) {
+  const n = fs.existsSync(counter[1]) ? Number(fs.readFileSync(counter[1], 'utf8')) + 1 : 1;
+  fs.writeFileSync(counter[1], String(n));
+  write = n % 3 === 0;
+}
+if (write) fs.writeFileSync('out.txt', 'done\\n');
+out({ type: 'result', subtype: 'success', is_error: false, num_turns: 2, total_cost_usd: 0.05, result: 'ok' });
+`;
+
+  async function setup(cases: Record<string, string>) {
+    const dir = await mkdtemp(join(tmpdir(), 'skill-lab-qualify-l4-'));
+    const bin = join(dir, 'claude');
+    await writeFile(bin, FAKE, { mode: 0o755 });
+    const sets = join(dir, 'test-sets');
+    const { cp } = await import('node:fs/promises');
+    await cp(join(SETS, 'write-spec'), join(sets, 'write-spec'), { recursive: true });
+    const { rm } = await import('node:fs/promises');
+    await rm(join(sets, 'write-spec/v1/cases'), { recursive: true, force: true });
+    await mkdir(join(sets, 'write-spec/v1/cases'));
+    for (const [name, yaml] of Object.entries(cases))
+      await writeFile(join(sets, `write-spec/v1/cases/${name}.yaml`), yaml);
+    return { dir, bin, sets };
+  }
+  const caseYaml = (name: string, prompt: string) =>
+    `name: ${name}\nprompt: ${JSON.stringify(prompt)}\nchecks:\n  - { type: file_exists, path: out.txt }\n`;
+
+  it('runs both arms in rounds and stops a one-sided case at 3', async () => {
+    const counter = join(tmpdir(), `skill-lab-counter-${Date.now()}`);
+    const { bin, sets } = await setup({
+      clear: caseYaml('clear', 'Do it.'),
+      mixed: caseYaml('mixed', `COUNTER:${counter}`),
+    });
+    const root = await repo({ '.claude/skills/spec-writer/SKILL.md': skillMd('spec-writer') });
+    const out = await qualify(
+      input(root, {
+        config: config({ level: 4, goals: ['quality'] }),
+        testSetsDir: sets,
+        command: bin,
+        concurrency: 1,
+      }),
+    );
+    const b = out.results?.skills[0]?.benchmark;
+    expect(b).toMatchObject({ test_set: 'write-spec@1', model: 'model-ref', workflow_version: 1, partial: false });
+    const clear = b?.cases.find((c) => c.name === 'clear');
+    expect(clear).toMatchObject({ stopped_at: 3, baseline_reused: false, planned_runs: 5 });
+    expect(clear?.runs.filter((r) => r.arm === 'with').every((r) => r.passed)).toBe(true);
+    expect(clear?.runs.filter((r) => r.arm === 'without').some((r) => r.passed)).toBe(false);
+    expect(clear?.runs).toHaveLength(6);
+    const mixed = b?.cases.find((c) => c.name === 'mixed');
+    expect(mixed).toMatchObject({ stopped_at: null });
+    expect(mixed?.runs).toHaveLength(10);
+    expect(checkResults(out.results)).toEqual([]);
+    const md = summarize(out);
+    expect(md).toContain('| clear | 3/3 | 0/3 | stopped early at 3 |');
+    expect(md).toContain('| mixed |');
+  }, 60_000);
+
+  it('reuses a shared baseline: only the "with" arm runs', async () => {
+    const { dir, bin, sets } = await setup({ clear: caseYaml('clear', 'Do it.') });
+    const registry = join(dir, 'registry');
+    const runs = Array.from({ length: 10 }, (_, i) => ({
+      source: 'other/repo',
+      run_id: i + 1,
+      attempt: 1,
+      workflow_version: 1,
+      created_at: '2026-12-10T00:00:00Z',
+      status: 'ok',
+      passed: false,
+      cost_usd: 0.05,
+      duration_ms: 1000,
+    }));
+    await mkdir(join(registry, 'baselines/model-ref/write-spec@1'), { recursive: true });
+    await writeFile(
+      join(registry, 'baselines/model-ref/write-spec@1/clear.json'),
+      JSON.stringify({
+        version: 1,
+        model: 'model-ref',
+        test_set: 'write-spec@1',
+        case: 'clear',
+        runs,
+        updated_at: '2026-12-10T00:00:00Z',
+      }),
+    );
+    const root = await repo({ '.claude/skills/spec-writer/SKILL.md': skillMd('spec-writer') });
+    const out = await qualify(
+      input(root, {
+        config: config({ level: 4, goals: ['quality'] }),
+        testSetsDir: sets,
+        command: bin,
+        registryDir: registry,
+      }),
+    );
+    const c = out.results?.skills[0]?.benchmark?.cases[0];
+    expect(c).toMatchObject({ name: 'clear', baseline_reused: true, stopped_at: 3 });
+    expect(c?.runs.map((r) => r.arm)).toEqual(['with', 'with', 'with']);
+    expect(summarize(out)).toContain('| clear | 3/3 | (pool) | shared baseline; stopped early at 3 |');
+  }, 60_000);
+});

@@ -5,11 +5,30 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { estimateTokens, g1, lintSkill, loadRepoContext, loadSkill, type Skill } from '@skill-lab/lint-core';
 import type { Fix } from '@skill-lab/fixes';
-import { BudgetTracker, plan, type Config, type Operator, type Plan, type Step } from '@skill-lab/planner';
+import {
+  BudgetTracker,
+  plan,
+  type BaselineInfo,
+  type Config,
+  type Operator,
+  type Plan,
+  type Step,
+} from '@skill-lab/planner';
+import { readBaselines, type BaselineFile } from '@skill-lab/registry';
 import { runReview } from '@skill-lab/review';
-import { prepareWorkspace, runScheduled, runTrigger, type SpawnFn, type Usage } from '@skill-lab/runner';
+import {
+  dockerSandbox,
+  prepareWorkspace,
+  runScheduled,
+  runTrigger,
+  startEgress,
+  type Egress,
+  type SpawnFn,
+  type Usage,
+} from '@skill-lab/runner';
 import { screen, type G0Status } from '@skill-lab/safety';
 import { currentTestSets, loadTestSet, type TestSet } from '@skill-lab/test-sets';
+import { runBenchStep, type BenchStepResult } from './bench.js';
 
 export interface TriggerRunResult {
   prompt: string;
@@ -51,6 +70,7 @@ export interface SkillResult {
   };
   quick_trigger?: TriggerStepResult;
   trigger?: TriggerStepResult;
+  benchmark?: BenchStepResult;
 }
 
 /** The signed file (spec §10.2 step 8): raw results only; ingest computes scores and verdicts. */
@@ -85,6 +105,12 @@ export interface QualifyInput {
   spawn?: SpawnFn;
   /** Clones a sample repo at a commit into a folder; replaced in tests. */
   fetchRepo?: (url: string, ref: string, into: string) => Promise<void>;
+  /** Skill Lab's registry at the pinned commit, for shared baselines (spec §10.2 step 2); none when absent. */
+  registryDir?: string | undefined;
+  /** L4 runs in a fresh container per run from this image, behind the egress proxy; on this machine when absent. */
+  benchImage?: string | undefined;
+  /** Builds benchImage; called once, only when an L4 step is about to run. */
+  buildBenchImage?: (() => Promise<void>) | undefined;
 }
 
 export interface QualifyOutput {
@@ -110,9 +136,28 @@ type Task =
   | { kind: 'review'; skill: number; step: Step }
   | { kind: 'quick-trigger' | 'trigger'; skill: number; step: Step; prompt: string };
 
+/** What the planner needs from each shared baseline: usable runs for this workflow version, and the newest date. */
+export function baselineInfo(
+  files: BaselineFile[],
+  workflowVersion: number,
+): Record<string, Record<string, BaselineInfo>> {
+  const out: Record<string, Record<string, BaselineInfo>> = {};
+  for (const f of files) {
+    const runs = f.runs.filter((r) => r.status === 'ok' && !r.held && r.workflow_version === workflowVersion);
+    if (!runs.length) continue;
+    (out[f.test_set] ??= {})[f.case] = {
+      runs: runs.length,
+      newest: runs.reduce((m, r) => (r.created_at > m ? r.created_at : m), '').slice(0, 10),
+      model: f.model,
+      workflow_version: workflowVersion,
+    };
+  }
+  return out;
+}
+
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-/** Spec §10.2 steps 1–5, 7 and 8 for L0–L3. L4 (benchmarks) arrives in P1b. */
+/** Spec §10.2 steps 1–8: L0 for every skill, then the planned L1–L4 calls under one budget. */
 export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
   const { config, root } = input;
   const repo = await loadRepoContext(root);
@@ -143,9 +188,12 @@ export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
     });
   }
 
-  // Step 3: plan from the current test sets.
+  // Step 3: plan from the current test sets and the shared baselines for the reference model.
   const testSets = await currentTestSets(input.testSetsDir);
+  const ref = input.operator.reference_model;
+  const baselineFiles = ref && input.registryDir ? await readBaselines(input.registryDir, ref) : [];
   const thePlan = plan({
+    baselines: baselineInfo(baselineFiles, input.operator.workflow_version),
     config,
     skills: loaded.map((s, i) => ({
       path: s.dir,
@@ -186,9 +234,9 @@ export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
   // One checkout per sample repo, shared by every run; the promise is cached so parallel runs wait for the same clone.
   const repos = new Map<string, Promise<string>>();
   const scratch = await mkdtemp(join(tmpdir(), 'skill-lab-repos-'));
-  const sampleRepo = (set: TestSet | undefined): Promise<string | undefined> => {
-    if (!set?.sample_repo) return Promise.resolve(undefined);
-    const { url, ref } = set.sample_repo;
+  const fetchSample = (repo: { url: string; ref: string } | null | undefined): Promise<string | undefined> => {
+    if (!repo) return Promise.resolve(undefined);
+    const { url, ref } = repo;
     const key = `${url}@${ref}`;
     let dir = repos.get(key);
     if (!dir) {
@@ -198,7 +246,9 @@ export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
     }
     return dir;
   };
+  const sampleRepo = (set: TestSet | undefined) => fetchSample(set?.sample_repo);
 
+  let egress: Egress | undefined;
   const steps = new Map<string, TriggerStepResult>();
   const results = base.map((r) => ({ ...r }));
   const budget = new BudgetTracker(config.budget);
@@ -272,6 +322,51 @@ export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
         }
       },
     });
+
+    // Step 6: L4, after the cheaper levels, in rounds with early stopping (spec §10.3).
+    let budgetReached = done.budget_reached;
+    for (const [i, sp] of thePlan.skills.entries()) {
+      const step = sp.steps.find((s): s is Extract<Step, { kind: 'benchmark' }> => s.kind === 'benchmark');
+      const skill = loaded[i];
+      const set = sp.category ? sets[sp.category] : undefined;
+      const result = results[i];
+      if (!step || !skill || !set || !result || budgetReached) continue;
+      if (input.benchImage && !egress) {
+        await input.buildBenchImage?.();
+        egress = await startEgress();
+      }
+      const e = egress;
+      const bench = await runBenchStep({
+        root,
+        skill,
+        step,
+        set,
+        baselines: Object.fromEntries(
+          baselineFiles.filter((f) => f.test_set === set.id).map((f) => [f.case, f] as const),
+        ),
+        workflowVersion: input.operator.workflow_version,
+        budget,
+        concurrency: input.concurrency ?? 4,
+        env: input.env,
+        sampleRepo: fetchSample,
+        sandbox:
+          e && input.benchImage
+            ? (ws) =>
+                dockerSandbox({
+                  image: input.benchImage!,
+                  network: e.network,
+                  proxy: e.proxy,
+                  root: ws.root,
+                  cwd: ws.cwd,
+                })
+            : undefined,
+        command: input.command,
+        spawn: input.spawn,
+      });
+      result.benchmark = bench.result;
+      budgetReached ||= bench.budget_reached;
+    }
+
     const state = budget.state;
     return {
       plan: thePlan,
@@ -285,11 +380,12 @@ export async function qualify(input: QualifyInput): Promise<QualifyOutput> {
         level: config.level,
         budget: config.budget,
         spend: { runs: state.runs, cost_usd: state.spent_usd },
-        budget_reached: done.budget_reached,
+        budget_reached: budgetReached,
         skills: results,
       },
     };
   } finally {
+    await egress?.stop().catch(() => undefined);
     await rm(scratch, { recursive: true, force: true });
   }
 }

@@ -110,3 +110,74 @@ export interface IndexFile {
   generated_at: string;
   skills: IndexEntry[];
 }
+
+export type RunState = 'seen' | 'ingested' | 'rejected' | 'no-results' | 'deleted';
+
+/** One qualify.yml run seen in a source repo (registry/runs/<owner>/<repo>.json). */
+export interface RunEntry {
+  id: number;
+  attempt: number;
+  /** Commit of qualify.yml the run used, from the run's referenced workflows. */
+  workflow_sha: string;
+  head_sha?: string;
+  created_at?: string;
+  first_seen: string;
+  last_seen: string;
+  state: RunState;
+  reason?: string;
+  /** Skill hashes whose results came from this run. */
+  hashes?: string[];
+}
+
+export interface RunsFile {
+  version: 1;
+  owner: string;
+  repo: string;
+  runs: RunEntry[];
+}
+
+export interface PooledRun {
+  /** owner/repo the run came from. */
+  source: string;
+  run_id: number;
+  attempt: number;
+  prompt: string;
+  status: 'ok' | 'infra';
+  choice?: { kind: 'skill'; skill: string } | { kind: 'action'; tool: string } | { kind: 'none' };
+  cost_usd?: number | null;
+}
+
+export interface PoolScore {
+  status: 'pass' | 'fail' | 'incomplete' | 'advice';
+  recall: number | null;
+  precision: number | null;
+  tp: number;
+  fn: number;
+  fp: number;
+  tn: number;
+  thresholds: { recall: number; precision: number };
+  /** Prompt ids that fired on some runs only. */
+  flaky: string[];
+}
+
+/** Pooled trigger results for one skill version, model and test set (registry/results/<hash>/<model>/<set>.json). */
+export interface PoolFile {
+  version: 1;
+  hash: string;
+  /** Folder name, as Claude's Skill call names it. */
+  skill: string;
+  /** Skill folder in the first repo it was ingested from. */
+  path: string;
+  model: string;
+  test_set: string;
+  runs: PooledRun[];
+  quick: PooledRun[];
+  score: PoolScore;
+  quick_score?: PoolScore;
+  fixes: RecordFix[];
+  /** Runs of this skill that were seen and later deleted (spec §9.3). */
+  deleted_runs?: number;
+  /** Two or more deleted runs: the result is shown as disputed until a maintainer reviews it. */
+  disputed?: boolean;
+  updated_at: string;
+}

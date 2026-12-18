@@ -21,3 +21,7 @@ estimates:
 
 # Reuse a case's shared "without skill" runs when it has at least min_runs, the newest at most max_age_days old.
 baseline: { min_runs: 10, max_age_days: 30 }
+
+# Commits of .github/workflows/qualify.yml whose signed results.json ingest accepts. Add a commit once it is released
+# for authors to pin; remove one to stop accepting results from it (e.g. after a fix that changes scores).
+accepted_workflows: []

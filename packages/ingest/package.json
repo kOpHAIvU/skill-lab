@@ -1,0 +1,17 @@
+{
+  "name": "@skill-lab/ingest",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hourly ingest: records qualify.yml runs, verifies signed results, pools and scores them (spec §9.3, §10.4).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/planner": "0.0.0",
+    "@skill-lab/qualify": "0.0.0",
+    "@skill-lab/registry": "0.0.0",
+    "@skill-lab/scoring": "0.0.0",
+    "@skill-lab/test-sets": "0.0.0"
+  }
+}

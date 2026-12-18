@@ -29,7 +29,12 @@ export function parseOperator(text: string): Operator {
   const e = d['estimates'];
   const b = d['baseline'];
   if (!isObj(e) || !isObj(b)) throw new Error('operator.yaml: estimates and baseline are required');
+  const accepted = d['accepted_workflows'] ?? [];
+  if (!Array.isArray(accepted) || !accepted.every((x) => typeof x === 'string' && /^[0-9a-f]{40}$/.test(x))) {
+    throw new Error('operator.yaml: accepted_workflows must be a list of full commit hashes');
+  }
   return {
+    accepted_workflows: accepted as string[],
     reference_model: ref,
     advice_models: advice as string[],
     workflow_version: num(d['workflow_version'], 'workflow_version'),

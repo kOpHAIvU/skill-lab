@@ -24,6 +24,7 @@ Status: P0a in progress (static checks and CLI). Packages are placeholders until
 | `packages/planner`   | `.skill-lab.yml`, run plans, cost estimates, budget caps              |
 | `packages/runner`    | `claude -p`, containers, checks, early stopping                       |
 | `packages/scoring`   | G2/G3 statistics, baselines, verdicts                                 |
+| `packages/ingest`    | Verifies signed qualify runs and pools their results                  |
 | `apps/cli`           | `npx skill-lab lint \| check`                                         |
 | `apps/site`          | Public site: Next.js 16 static export on `@vulh/dsys`, EN and VI      |
 | `vendor`             | `@vulh/dsys` tarball until the package is on npm                      |
@@ -127,3 +128,16 @@ from your repo runs: skills are read as files and copied into throwaway workspac
 
 `npm run skill-lab -- qualify --root path/to/repo [--dry-run]` runs the same thing locally with your own credentials.
 Until the reference model is chosen (spec §19), plans skip L1 and L3, and L2 runs only with a model the operator allows.
+
+### Publishing results (ingest)
+
+`ingest.yml` runs hourly in this repo. For every source that has opted in to Claude checks it lists the source's
+recent Actions runs, keeps those that called `qualify.yml`, and records each in `registry/runs/<owner>/<repo>.json`.
+A finished run is published only when:
+
+- `qualify.yml` ran at a commit listed in `accepted_workflows` in `operator.yaml` (others wait, with the reason);
+- the run uploaded `skill-lab-results` and `gh attestation verify` confirms it was signed by that workflow;
+- `results.json` matches its schema and its skill hashes match the source.
+
+Accepted runs are pooled per skill version, model and test set in `registry/results/`, and G2 is scored over the pool.
+Runs the author later deletes are marked; a pool that loses runs is marked disputed instead of silently changing.

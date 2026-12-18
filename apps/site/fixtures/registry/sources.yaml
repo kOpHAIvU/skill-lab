@@ -1,0 +1,11 @@
+version: 1
+sources:
+  - owner: kOpHAIvU
+    repo: dsys
+    path: .claude/skills
+    added: 2026-12-18
+    issue: 1
+  - owner: acme
+    repo: demo-skills
+    added: 2026-12-18
+    issue: 2

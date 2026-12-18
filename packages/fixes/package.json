@@ -2,9 +2,12 @@
   "name": "@skill-lab/fixes",
   "version": "0.0.0",
   "private": true,
-  "description": "Turns findings and results into fixes and patches (spec \u00a711).",
+  "description": "Turns findings and results into fixes and patches (spec §11).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/lint-core": "0.0.0"
   }
 }

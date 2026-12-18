@@ -1,0 +1,104 @@
+# write-spec v1: Turning an idea or rough notes into a feature spec, PRD or design doc that engineering can build from.
+# Half the prompts should fire a skill of this category; the other half are near misses that belong elsewhere
+# (to a competition skill when `belongs` says so). The first 10 are the L2 quick check (spec §9.1).
+# Trigger runs start in an empty project until a sample repo is chosen.
+sample_repo: null
+prompts:
+  - id: ws-01
+    should: true
+    text: 'Write a spec for adding SSO login to the admin dashboard.'
+  - id: ws-02
+    should: false
+    belongs: spec-review
+    text: "Review this spec and point out what's missing or contradictory."
+  - id: ws-03
+    should: true
+    text: 'I have a rough idea: let users export their data as CSV. Can you turn that into a feature spec?'
+  - id: ws-04
+    should: false
+    belongs: task-breakdown
+    text: 'Break this spec into Jira tickets with estimates.'
+  - id: ws-05
+    should: true
+    text: 'Draft a PRD for offline mode in the mobile app.'
+  - id: ws-06
+    should: false
+    belongs: meeting-notes
+    text: 'Summarise this meeting transcript into decisions and action items.'
+  - id: ws-07
+    should: true
+    text: 'Scope out rate limiting for our public API: goals, non-goals and acceptance criteria.'
+  - id: ws-08
+    should: false
+    belongs: spec-review
+    text: 'Review this spec for security holes.'
+  - id: ws-09
+    should: true
+    text: 'We want team workspaces. Write it up as a spec engineering can build from.'
+  - id: ws-10
+    should: false
+    text: 'Write the API reference docs for the endpoints in routes/users.ts.'
+  - id: ws-11
+    should: true
+    text: 'Turn these notes into a proper product spec: users keep losing drafts, we want autosave every 30 seconds and a restore banner.'
+  - id: ws-12
+    should: true
+    text: 'Write the requirements doc for the new billing page.'
+  - id: ws-13
+    should: true
+    text: 'Spec out a notification preferences screen, including the edge cases.'
+  - id: ws-14
+    should: true
+    text: 'Create a one-page spec for adding dark mode.'
+  - id: ws-15
+    should: true
+    text: 'Define the problem, the users and the success metrics for a referral program, as a spec.'
+  - id: ws-16
+    should: true
+    text: 'Write a technical design doc for moving our job queue from cron to a worker service.'
+  - id: ws-17
+    should: true
+    text: 'Write user stories with acceptance criteria for the checkout redesign.'
+  - id: ws-18
+    should: true
+    text: 'Document what the search feature should do before we start building it.'
+  - id: ws-19
+    should: true
+    text: 'Make a feature brief for importing contacts from Google.'
+  - id: ws-20
+    should: true
+    text: "Our PM is out. Draft the spec for the 'archive project' feature so the devs can start Monday."
+  - id: ws-21
+    should: false
+    belongs: spec-review
+    text: 'Is this PRD ready for engineering? Be critical.'
+  - id: ws-22
+    should: false
+    belongs: task-breakdown
+    text: 'Split the attached PRD into tasks for two developers over two sprints.'
+  - id: ws-23
+    should: false
+    belongs: meeting-notes
+    text: 'Turn the notes from our planning call into a short recap email.'
+  - id: ws-24
+    should: false
+    belongs: task-breakdown
+    text: 'Make a sprint plan from these five tickets.'
+  - id: ws-25
+    should: false
+    text: 'Write a README for this repo.'
+  - id: ws-26
+    should: false
+    text: 'Implement the CSV export described in docs/export-spec.md.'
+  - id: ws-27
+    should: false
+    text: 'Write a blog post announcing dark mode.'
+  - id: ws-28
+    should: false
+    text: 'Draft a job description for a senior backend engineer.'
+  - id: ws-29
+    should: false
+    text: 'What does the spec in docs/sso.md say about session length?'
+  - id: ws-30
+    should: false
+    text: 'Write the manual test plan for the checkout flow.'

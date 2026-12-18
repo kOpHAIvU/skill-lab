@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/test-sets/prompts.schema.json",
+  "title": "Trigger prompts (test-sets/<category>/v<n>/prompts.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sample_repo", "prompts"],
+  "properties": {
+    "sample_repo": {
+      "description": "Where trigger runs start: a public repo at a pinned commit, or null for an empty project.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "ref"],
+          "properties": {
+            "url": { "type": "string", "pattern": "^https://github\\.com/[\\w.-]+/[\\w.-]+$" },
+            "ref": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        }
+      ]
+    },
+    "prompts": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "should", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "should": { "type": "boolean" },
+          "belongs": {
+            "description": "For a near miss: the competition skill it belongs to, if any.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "text": { "type": "string", "minLength": 10, "maxLength": 600 }
+        }
+      }
+    }
+  }
+}

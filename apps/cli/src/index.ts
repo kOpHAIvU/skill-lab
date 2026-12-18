@@ -19,6 +19,8 @@ import { ConfigError, DEFAULTS, formatPlan, loadOperator, parseConfig, plan, Pla
 import type { Config, Level } from '@skill-lab/planner';
 import { runReview } from '@skill-lab/review';
 import { prepareWorkspace } from '@skill-lab/runner';
+import { currentTestSets, TEST_SETS_DIR } from '@skill-lab/test-sets';
+import { fileURLToPath } from 'node:url';
 import { failed, toGithub, toJson, toSarif, toText } from './report.js';
 import type { Report, SkillReport } from './report.js';
 
@@ -191,8 +193,8 @@ export async function run(args: string[], cwd = process.cwd()): Promise<RunResul
           g1_passed: reports[i]?.g1.passed ?? false,
           category: cfg.skills.find((c) => c.path.replace(/\/+$/, '') === s.dir)?.category,
         })),
-        // Test sets are published from plan PR 20 on; until then trigger and benchmark levels are skipped.
-        testSets: {},
+        // Benchmark cases arrive with L4 (P1b), so L4 is still skipped for every category.
+        testSets: await currentTestSets(process.env['SKILL_LAB_TEST_SETS'] ?? fileURLToPath(TEST_SETS_DIR)),
         operator: await loadOperator(),
         today: new Date().toISOString().slice(0, 10),
       });

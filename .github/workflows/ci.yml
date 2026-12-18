@@ -29,6 +29,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run registry:check
+      - run: npm run test-sets:check
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'

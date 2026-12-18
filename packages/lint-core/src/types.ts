@@ -19,7 +19,12 @@ export interface Finding {
 export interface SkillFile {
   /** Path relative to the skill folder, with forward slashes. */
   path: string;
+  /** Text of the file; empty for binary files, which no rule reads. */
   content: string;
+  /** Set for images and other binary files; `digest` then stands in for the bytes in the skill hash. */
+  binary?: boolean;
+  /** sha256 of the raw bytes of a binary file. */
+  digest?: string;
 }
 
 export interface Frontmatter {

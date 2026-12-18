@@ -1,0 +1,103 @@
+# spring-boot v1: Building and changing Spring Boot services: endpoints, persistence, security, configuration and tests.
+# Half the prompts should fire a skill of this category; the other half are near misses that belong elsewhere
+# (to a competition skill when `belongs` says so). The first 10 are the L2 quick check (spec §9.1).
+# Trigger runs start in an empty project until a sample repo is chosen.
+sample_repo: null
+prompts:
+  - id: sb-01
+    should: true
+    text: 'Add a REST endpoint GET /api/orders/{id} to the Spring Boot app, with a service and a repository.'
+  - id: sb-02
+    should: false
+    belongs: java-unit-tests
+    text: 'Write JUnit tests for this StringUtils class.'
+  - id: sb-03
+    should: true
+    text: 'Create a JPA entity for Customer with a unique email, and its repository.'
+  - id: sb-04
+    should: false
+    belongs: sql-migration
+    text: 'Write a Flyway migration that adds a status column to orders.'
+  - id: sb-05
+    should: true
+    text: 'Add validation to the CreateUserRequest DTO and return 400 with the field errors.'
+  - id: sb-06
+    should: false
+    belongs: react-ui
+    text: 'Build a React form for creating orders that posts to /api/orders.'
+  - id: sb-07
+    should: true
+    text: 'Set up a @ControllerAdvice that maps our exceptions to proper HTTP error responses.'
+  - id: sb-08
+    should: false
+    text: 'Write a Django REST endpoint for orders.'
+  - id: sb-09
+    should: true
+    text: 'Add a scheduled job that deletes expired sessions every night at 2am.'
+  - id: sb-10
+    should: false
+    text: 'Write a Dockerfile for a Node.js API.'
+  - id: sb-11
+    should: true
+    text: 'Configure Spring Security so /admin/** needs the ADMIN role and everything else needs a login.'
+  - id: sb-12
+    should: true
+    text: 'Write a @WebMvcTest for the OrderController.'
+  - id: sb-13
+    should: true
+    text: 'Move the database URL and credentials into application.yml with dev and prod profiles.'
+  - id: sb-14
+    should: true
+    text: 'Add pagination and sorting to the /api/products endpoint.'
+  - id: sb-15
+    should: true
+    text: 'Our Spring Boot service needs a health check that also checks the payment gateway.'
+  - id: sb-16
+    should: true
+    text: 'Cache the product lookup with @Cacheable and evict it when a product is updated.'
+  - id: sb-17
+    should: true
+    text: 'Add a Kafka listener to the Spring app that consumes order-created events.'
+  - id: sb-18
+    should: true
+    text: 'Add a GraphQL query for user profiles with Spring for GraphQL.'
+  - id: sb-19
+    should: true
+    text: 'Make OrderService transactional so a failed payment rolls back the order.'
+  - id: sb-20
+    should: true
+    text: 'Upgrade the app from Spring Boot 2.7 to 3 and fix the javax imports.'
+  - id: sb-21
+    should: false
+    belongs: java-unit-tests
+    text: 'Add Mockito tests for PriceCalculator; it has no Spring dependencies.'
+  - id: sb-22
+    should: false
+    belongs: sql-migration
+    text: 'Create a Liquibase changeset that renames the customer table.'
+  - id: sb-23
+    should: false
+    belongs: react-ui
+    text: 'Show a loading skeleton on the product list page in the frontend.'
+  - id: sb-24
+    should: false
+    belongs: sql-migration
+    text: 'Add an index on orders.customer_id.'
+  - id: sb-25
+    should: false
+    text: 'Write a SQL query that finds customers with no orders in the last 90 days.'
+  - id: sb-26
+    should: false
+    text: 'Write a Go HTTP handler for GET /orders/{id}.'
+  - id: sb-27
+    should: false
+    text: 'Create a Vue component for the orders table.'
+  - id: sb-28
+    should: false
+    text: 'Write a GitHub Actions workflow that builds a Gradle project and uploads the jar.'
+  - id: sb-29
+    should: false
+    text: 'Convert this Java 8 for loop to streams.'
+  - id: sb-30
+    should: false
+    text: "Fix the NullPointerException in this plain Java CLI tool's argument parser."

@@ -13,6 +13,7 @@
     "@skill-lab/fixes": "0.0.0",
     "@skill-lab/planner": "0.0.0",
     "@skill-lab/review": "0.0.0",
-    "@skill-lab/runner": "0.0.0"
+    "@skill-lab/runner": "0.0.0",
+    "@skill-lab/test-sets": "0.0.0"
   }
 }

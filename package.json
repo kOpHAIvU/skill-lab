@@ -16,10 +16,11 @@
     "typecheck": "tsc --noEmit && npm run typecheck -w @skill-lab/site",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm test && npm run registry:check",
+    "check": "npm run lint && npm run typecheck && npm test && npm run registry:check && npm run test-sets:check",
     "build": "npm run build -w @skill-lab/site",
     "skill-lab": "tsx apps/cli/src/bin.ts",
-    "registry:check": "tsx packages/registry/src/check-cli.ts registry"
+    "registry:check": "tsx packages/registry/src/check-cli.ts registry",
+    "test-sets:check": "tsx packages/test-sets/src/check-cli.ts test-sets"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -1,0 +1,8 @@
+# Installed next to the skill under test in every trigger run. Each is a folder under competition/.
+skills:
+  - name: spec-review
+    why: 'Critiques existing specs: the near miss the spec itself names ("review this spec for security holes").'
+  - name: task-breakdown
+    why: 'Turns a finished spec into tickets; users move from one to the other in the same session.'
+  - name: meeting-notes
+    why: 'Summarises discussions; prompts with rough notes can look like spec requests.'

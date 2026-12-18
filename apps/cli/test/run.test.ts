@@ -293,3 +293,31 @@ describe('performance', () => {
     expect(performance.now() - start).toBeLessThan(5000);
   }, 20000);
 });
+
+describe('qualify', () => {
+  it('needs a config file', async () => {
+    const root = await fixture({ 'skills/a/SKILL.md': skillMd('a') });
+    expect(await run(['qualify'], root)).toEqual({
+      code: 2,
+      out: expect.stringContaining('qualify needs a .skill-lab.yml'),
+    });
+  });
+
+  it('prints the plan as a Markdown summary on a dry run and writes no results', async () => {
+    const root = await fixture({
+      'skills/a/SKILL.md': skillMd('a'),
+      '.skill-lab.yml': 'skills: [{ path: skills/a, category: write-spec }]\nlevel: 3\n',
+    });
+    const { code, out } = await run(['qualify', '--dry-run', '--out', 'results.json'], root);
+    expect(code).toBe(0);
+    expect(out).toContain('Dry run: this is the plan and its estimate.');
+    expect(out).toContain('## skills/a (write-spec)');
+    await expect(readFile(join(root, 'results.json'), 'utf8')).rejects.toThrow();
+  });
+
+  it('rejects a bad concurrency and an unknown skill path', async () => {
+    const root = await fixture({ '.skill-lab.yml': 'skills: [{ path: skills/none }]\n' });
+    expect((await run(['qualify', '--concurrency', '0'], root)).code).toBe(2);
+    expect(await run(['qualify', '--dry-run'], root)).toMatchObject({ code: 2 });
+  });
+});

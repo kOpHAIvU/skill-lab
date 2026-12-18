@@ -1,0 +1,7 @@
+# Used by .github/workflows/qualify-test.yml to call qualify.yml the way an author's repo does, in dry-run mode.
+skills:
+  - path: fixtures/qualify/skills/spec-writer
+    category: write-spec
+level: 3
+goals: [trigger]
+budget: { max_runs: 100, max_cost_usd: 2 }

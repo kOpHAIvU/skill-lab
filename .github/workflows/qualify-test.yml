@@ -1,0 +1,26 @@
+# Calls qualify.yml as an author's repo would, in dry-run mode, so every change to it is exercised on GitHub:
+# OIDC commit lookup, checkout at that commit, install, plan and job summary. Nothing is sent to Claude.
+name: qualify.yml dry run
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualify-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    uses: ./.github/workflows/qualify.yml
+    with:
+      config: fixtures/qualify/.skill-lab.yml
+      dry_run: true
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write

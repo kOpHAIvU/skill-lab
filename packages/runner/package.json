@@ -2,9 +2,12 @@
   "name": "@skill-lab/runner",
   "version": "0.0.0",
   "private": true,
-  "description": "Runs claude -p, containers, checks and early stopping (spec \u00a710).",
+  "description": "Runs claude -p, containers, checks and early stopping (spec §10).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/planner": "0.0.0"
   }
 }

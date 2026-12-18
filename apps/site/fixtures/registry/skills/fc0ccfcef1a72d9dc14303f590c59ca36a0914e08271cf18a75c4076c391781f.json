@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "hash": "fc0ccfcef1a72d9dc14303f590c59ca36a0914e08271cf18a75c4076c391781f",
+  "name": "unslop",
+  "description": "Turns vibecoded, AI-looking UI into a designed interface with its own character. Finds a direction from the product itself, then fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order, and can generate a real hero visual with an image tool when one is available. Use when the user asks to unslop, polish, clean up or redesign a screen so it stops looking AI-generated, or when a UI shows the usual tells like purple gradients, glows, gradient text, emoji labels, \"New ✨\" badges, glossy blobs, uppercase tracked labels, pulsing elements or uneven spacing. Works on React, Tailwind, HTML and CSS, for dashboards, apps and landing pages.",
+  "license": "CC-BY-4.0",
+  "size": {
+    "lines": 237,
+    "tokens": 8012,
+    "files": 17
+  },
+  "locations": [
+    {
+      "owner": "kOpHAIvU",
+      "repo": "dsys",
+      "sha": "ce08a5e8fad7a5d378fcbb1c43cb4fb9b9fbc916",
+      "path": ".claude/skills/unslop",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 2,
+    "infos": 0
+  },
+  "findings": [
+    {
+      "rule": "refs/missing-path",
+      "severity": "warning",
+      "message": "`examples/dashboard.html`: Not found in the skill folder or the repo.",
+      "location": {
+        "file": ".claude/skills/unslop/references/refs.md",
+        "line": 3
+      }
+    },
+    {
+      "rule": "size/over-compaction-budget",
+      "severity": "warning",
+      "message": "About 8.0k tokens (estimate); after compaction only the first 5,000 are kept, so content after about line 152 is lost.",
+      "location": {
+        "file": ".claude/skills/unslop/SKILL.md",
+        "line": 152
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "rule": "refs/missing-path",
+      "problem": "`examples/dashboard.html`: Not found in the skill folder or the repo.",
+      "where": {
+        "file": ".claude/skills/unslop/references/refs.md",
+        "line": 3
+      },
+      "evidence": "Lint: .claude/skills/unslop/references/refs.md:3",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Remove the reference, or say that it is about the reader’s own project.",
+      "confidence": "idea",
+      "source": "L0"
+    },
+    {
+      "rule": "size/over-compaction-budget",
+      "problem": "About 8.0k tokens (estimate); after compaction only the first 5,000 are kept, so content after about line 152 is lost.",
+      "where": {
+        "file": ".claude/skills/unslop/SKILL.md",
+        "line": 152
+      },
+      "evidence": "Lint: .claude/skills/unslop/SKILL.md:152",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Move \"Story video\" (32 lines), \"Run it\" (21 lines), \"Checklist\" (21 lines) into `references/` and link them.",
+      "confidence": "likely",
+      "source": "L0"
+    }
+  ],
+  "verdict": "Validated",
+  "checked_at": "2026-12-18T09:00:00.000Z"
+}

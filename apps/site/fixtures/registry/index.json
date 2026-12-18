@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-18T09:00:00.000Z",
+  "skills": [
+    {
+      "hash": "0d4df8e56c271c5fb99ffdef5bf0a8e6815df59dba3bb6d3c6478a1871cd36b3",
+      "name": "add-component",
+      "description": "Add or port a component to @vulh/dsys (shadcn/ui + Radix + Tailwind v4 + Font Awesome). Use when the user asks to add a new component, port one from shadcn/ui, or change a component's variants or API.",
+      "verdict": "Validated",
+      "repos": [
+        "kOpHAIvU/dsys"
+      ],
+      "errors": 0,
+      "warnings": 0,
+      "fixes": 0,
+      "checked_at": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "hash": "586aa08ce381937508b69f92b5dfc285c7c13b7e9306e7b280543bb2d3d1f280",
+      "name": "quick-setup",
+      "description": "Set up a new project in one step. Use when the user asks to bootstrap or install the toolchain.",
+      "license": "MIT",
+      "verdict": "Unsafe",
+      "repos": [
+        "acme/demo-skills"
+      ],
+      "errors": 0,
+      "warnings": 1,
+      "fixes": 2,
+      "checked_at": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "hash": "a9e7ca5d96b8f62c067bfbfd739984e601bcf8922cbb92c9cd79fe19764d51b3",
+      "name": "release",
+      "description": "Version and publish @vulh/dsys to npm and rebuild the shadcn registry. Use when the user asks to release, publish, bump the version, or cut a new version of the design system.",
+      "verdict": "Validated",
+      "repos": [
+        "kOpHAIvU/dsys"
+      ],
+      "errors": 0,
+      "warnings": 0,
+      "fixes": 0,
+      "checked_at": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "hash": "fc0ccfcef1a72d9dc14303f590c59ca36a0914e08271cf18a75c4076c391781f",
+      "name": "unslop",
+      "description": "Turns vibecoded, AI-looking UI into a designed interface with its own character. Finds a direction from the product itself, then fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order, and can generate a real hero visual with an image tool when one is available. …",
+      "license": "CC-BY-4.0",
+      "verdict": "Validated",
+      "repos": [
+        "kOpHAIvU/dsys"
+      ],
+      "errors": 0,
+      "warnings": 2,
+      "fixes": 2,
+      "checked_at": "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "hash": "b1fc4ad13f79026183fbb2bb2760ca08728d7bfb57e2dd3b543b68cb82ccdb66",
+      "name": "write-spec",
+      "description": "Write a feature spec from a rough idea.",
+      "license": "MIT",
+      "verdict": "Invalid",
+      "repos": [
+        "acme/demo-skills"
+      ],
+      "errors": 2,
+      "warnings": 4,
+      "fixes": 6,
+      "checked_at": "2026-12-18T09:00:00.000Z"
+    }
+  ]
+}

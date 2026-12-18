@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "hash": "0d4df8e56c271c5fb99ffdef5bf0a8e6815df59dba3bb6d3c6478a1871cd36b3",
+  "name": "add-component",
+  "description": "Add or port a component to @vulh/dsys (shadcn/ui + Radix + Tailwind v4 + Font Awesome). Use when the user asks to add a new component, port one from shadcn/ui, or change a component's variants or API.",
+  "size": {
+    "lines": 28,
+    "tokens": 506,
+    "files": 1
+  },
+  "locations": [
+    {
+      "owner": "kOpHAIvU",
+      "repo": "dsys",
+      "sha": "ce08a5e8fad7a5d378fcbb1c43cb4fb9b9fbc916",
+      "path": ".claude/skills/add-component",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "findings": [],
+  "fixes": [],
+  "verdict": "Validated",
+  "checked_at": "2026-12-18T09:00:00.000Z"
+}

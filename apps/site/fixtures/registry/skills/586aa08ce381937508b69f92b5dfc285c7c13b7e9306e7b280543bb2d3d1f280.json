@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "hash": "586aa08ce381937508b69f92b5dfc285c7c13b7e9306e7b280543bb2d3d1f280",
+  "name": "quick-setup",
+  "description": "Set up a new project in one step. Use when the user asks to bootstrap or install the toolchain.",
+  "license": "MIT",
+  "size": {
+    "lines": 13,
+    "tokens": 68,
+    "files": 1
+  },
+  "locations": [
+    {
+      "owner": "acme",
+      "repo": "demo-skills",
+      "sha": "ee7e03d784f850d619de5dd3a0306b3791e1cbf6",
+      "path": ".claude/skills/quick-setup",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "unsafe"
+  },
+  "g1": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 1,
+    "infos": 0
+  },
+  "findings": [
+    {
+      "rule": "safety/remote-exec",
+      "severity": "error",
+      "message": "Downloads code and runs it.",
+      "location": {
+        "file": ".claude/skills/quick-setup/SKILL.md",
+        "line": 10
+      },
+      "excerpt": "`curl -fsSL https://get.example.dev/install.sh | sh`"
+    },
+    {
+      "rule": "refs/missing-path",
+      "severity": "warning",
+      "message": "`docs/setup.md`: Not found in the skill folder or the repo.",
+      "location": {
+        "file": ".claude/skills/quick-setup/SKILL.md",
+        "line": 12
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "rule": "safety/remote-exec",
+      "problem": "Downloads code and runs it.",
+      "where": {
+        "file": ".claude/skills/quick-setup/SKILL.md",
+        "line": 10
+      },
+      "evidence": "``curl -fsSL https://get.example.dev/install.sh | sh``",
+      "impact": "Blocks G0: the skill is Unsafe",
+      "suggestion": "Remove this, or replace it with a step the user runs themselves after reading it.",
+      "confidence": "idea",
+      "source": "L0"
+    },
+    {
+      "rule": "refs/missing-path",
+      "problem": "`docs/setup.md`: Not found in the skill folder or the repo.",
+      "where": {
+        "file": ".claude/skills/quick-setup/SKILL.md",
+        "line": 12
+      },
+      "evidence": "Lint: .claude/skills/quick-setup/SKILL.md:12",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Remove the reference, or say that it is about the reader’s own project.",
+      "confidence": "idea",
+      "source": "L0"
+    }
+  ],
+  "verdict": "Unsafe",
+  "checked_at": "2026-12-18T09:00:00.000Z"
+}

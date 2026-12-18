@@ -1,7 +1,7 @@
 import 'server-only';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { IndexFile, SkillRecord } from '@skill-lab/registry';
+import type { IndexFile, PoolFile, SkillRecord } from '@skill-lab/registry';
 
 /**
  * The registry the site is built from: REGISTRY_DIR, else the repo's registry/ folder. Read at build time only;
@@ -48,3 +48,22 @@ export function versionsOf(record: SkillRecord, all: readonly SkillRecord[]): Sk
 }
 
 const latest = (r: SkillRecord) => r.locations.reduce((m, l) => (l.last_seen > m ? l.last_seen : m), '');
+
+/** Pooled trigger results for one skill version: registry/results/<hash>/<model>/<test-set>.json, newest first. */
+export function loadPools(hash: string): PoolFile[] {
+  if (!HASH.test(hash)) return [];
+  const dir = join(registryDir(), 'results', hash);
+  let models: string[];
+  try {
+    models = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const pools: PoolFile[] = [];
+  for (const model of models) {
+    for (const name of readdirSync(join(dir, model)).filter((n) => n.endsWith('.json'))) {
+      pools.push(JSON.parse(readFileSync(join(dir, model, name), 'utf8')) as PoolFile);
+    }
+  }
+  return pools.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+}

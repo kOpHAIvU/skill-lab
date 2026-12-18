@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-lab/schemas/config.schema.json",
+  "title": ".skill-lab.yml",
+  "description": "What the author asks Skill Lab to check (spec §6.1). Settings that would bias a verdict are not here: they come from the operator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skills"],
+  "properties": {
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$" },
+          "category": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 }
+        }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["trigger", "quality", "cost"] }
+    },
+    "level": { "type": "integer", "minimum": 0, "maximum": 4 },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_runs": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "max_cost_usd": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 }
+    },
+    "runs_per_case": { "type": "integer", "minimum": 3, "maximum": 20 }
+  }
+}

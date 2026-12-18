@@ -1,0 +1,27 @@
+# Operator settings (spec §6.1, §7.1, §10.3). Authors cannot change these; qualify.yml reads them at its pinned commit.
+version: 1
+
+# The model verdicts are given for. Not chosen yet (spec §19): until it is, plans skip L1, L3 and L4.
+reference_model: null
+
+# Cheaper models an author may name in `models.trigger` for L2 advice. L3 and L4 always use the reference model.
+advice_models: []
+
+# Bumped when qualify.yml's logic changes; shared baselines are only reused within one version.
+workflow_version: 1
+
+# USD per million tokens, per model. A model without a price makes the plan's cost "unknown", never zero.
+pricing: {}
+
+# Tokens per call or run, used for the plan's estimate only. The skill's own size is added to review and benchmark runs.
+estimates:
+  review: { input: 4000, output: 1500 }
+  trigger_run: { input: 12000, output: 300 }
+  benchmark_run: { input: 120000, output: 6000 }
+
+# Reuse a case's shared "without skill" runs when it has at least min_runs, the newest at most max_age_days old.
+baseline: { min_runs: 10, max_age_days: 30 }
+
+# Commits of .github/workflows/qualify.yml whose signed results.json ingest accepts. Add a commit once it is released
+# for authors to pin; remove one to stop accepting results from it (e.g. after a fix that changes scores).
+accepted_workflows: []

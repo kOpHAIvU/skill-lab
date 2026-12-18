@@ -1,0 +1,8 @@
+# Installed next to the skill under test in every trigger run. Each is a folder under competition/.
+skills:
+  - name: java-unit-tests
+    why: 'Plain Java tests; overlaps with Spring Boot test requests.'
+  - name: sql-migration
+    why: 'Database migrations and queries; Spring Boot apps often hold Flyway or Liquibase files.'
+  - name: react-ui
+    why: 'Frontend work in the same repos; prompts name endpoints of the Spring API.'

@@ -13,9 +13,12 @@ import {
   TableRow,
 } from '@vulh/dsys';
 import Link from 'next/link';
-import type { RecordFix, SeenAt, SkillRecord } from '@skill-lab/registry';
+import type { PoolFile, RecordFix, SeenAt, SkillRecord } from '@skill-lab/registry';
 import type { Dictionary, Locale } from '@/i18n/dictionaries';
 import { githubBlob, reportPath } from '@/lib/site';
+import { benchVariant, gatePools, shownVerdict } from '@/lib/bench';
+import { loadPools } from '@/lib/registry';
+import { scoreVariant } from '@/lib/trigger';
 import { VerdictBadge } from './verdict-badge';
 
 const where = (l: { file: string; line?: number }) => (l.line ? `${l.file}:${l.line}` : l.file);
@@ -31,10 +34,12 @@ function SourceLink({ at, loc }: { at: SeenAt; loc: { file: string; line?: numbe
   );
 }
 
-export function GateCards({ record, t }: { record: SkillRecord; t: Dictionary }) {
+export function GateCards({ record, pools, t }: { record: SkillRecord; pools: PoolFile[]; t: Dictionary }) {
+  const { g2, g3 } = gatePools(pools);
   const g0 = record.g0;
   const g1 = record.g1;
-  const gates = [
+  type BadgeVariant = 'success' | 'warning' | 'destructive' | 'secondary' | 'info';
+  const gates: { key: string; title: string; status: string; detail?: string | undefined; variant: BadgeVariant }[] = [
     {
       key: 'g0',
       title: t.report.gate.g0,
@@ -47,11 +52,38 @@ export function GateCards({ record, t }: { record: SkillRecord; t: Dictionary })
       title: t.report.gate.g1,
       status: t.report.g1Status(g1.passed, g1.errors, g1.warnings),
       variant: g1.passed ? 'success' : 'warning',
-      skipped: g0.status === 'unsafe',
     },
-    { key: 'g2', title: t.report.gate.g2, status: t.report.notRunShort, detail: t.report.notRun, variant: 'secondary' },
-    { key: 'g3', title: t.report.gate.g3, status: t.report.notRunShort, detail: t.report.notRun, variant: 'secondary' },
-  ] as const;
+    g2
+      ? {
+          key: 'g2',
+          title: t.report.gate.g2,
+          status: t.report.trigger.status[g2.score.status],
+          detail: t.report.trigger.gateDetail(g2.test_set, g2.model),
+          variant: g2.disputed ? 'warning' : scoreVariant[g2.score.status],
+        }
+      : {
+          key: 'g2',
+          title: t.report.gate.g2,
+          status: t.report.notRunShort,
+          detail: t.report.notRun,
+          variant: 'secondary',
+        },
+    g3?.bench_score
+      ? {
+          key: 'g3',
+          title: t.report.gate.g3,
+          status: t.report.bench.status[g3.bench_score.status],
+          detail: t.report.trigger.gateDetail(g3.test_set, g3.model),
+          variant: g3.disputed ? 'warning' : benchVariant[g3.bench_score.status],
+        }
+      : {
+          key: 'g3',
+          title: t.report.gate.g3,
+          status: t.report.notRunShort,
+          detail: t.report.notRun,
+          variant: 'secondary',
+        },
+  ];
   return (
     <section aria-labelledby="gates" className="flex flex-col gap-3">
       <h2 id="gates" className="text-lg font-semibold">
@@ -68,7 +100,7 @@ export function GateCards({ record, t }: { record: SkillRecord; t: Dictionary })
                 <Badge variant={g.variant} className="w-fit">
                   {g.status}
                 </Badge>
-                {'detail' in g && g.detail ? <span className="text-muted-foreground">{g.detail}</span> : null}
+                {g.detail ? <span className="text-muted-foreground">{g.detail}</span> : null}
               </CardContent>
             </Card>
           </li>
@@ -80,7 +112,7 @@ export function GateCards({ record, t }: { record: SkillRecord; t: Dictionary })
 
 const confidenceVariant = { mechanical: 'success', likely: 'info', idea: 'secondary' } as const;
 
-function FixCard({ fix, n, at, t }: { fix: RecordFix; n: number; at: SeenAt; t: Dictionary }) {
+export function FixCard({ fix, n, at, t }: { fix: RecordFix; n: number; at: SeenAt; t: Dictionary }) {
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
@@ -240,7 +272,7 @@ export function Versions({
                     )}
                   </TableCell>
                   <TableCell>
-                    <VerdictBadge verdict={v.verdict} t={t} />
+                    <VerdictBadge verdict={shownVerdict(v.verdict, loadPools(v.hash))} t={t} />
                   </TableCell>
                   <TableCell className="tabular-nums">{first}</TableCell>
                   <TableCell className="tabular-nums">{last}</TableCell>

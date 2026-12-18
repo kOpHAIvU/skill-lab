@@ -29,6 +29,31 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run registry:check
+      - run: npm run test-sets:check
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+
+  # L4 sandbox: one benchmark case in a real container behind the egress proxy, with a stand-in for claude.
+  bench-sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: docker build -f docker/bench-test.Dockerfile -t skill-lab-bench-test .
+      - name: Run the sandbox fixture case
+        run: >-
+          npm run -s skill-lab -- bench fixtures/bench/skill/lock-accounts
+          --case fixtures/bench/cases/sandbox-smoke.yaml --model fake
+          --sandbox docker --image skill-lab-bench-test --out "$RUNNER_TEMP/bench.json"
+      - name: Leaves no containers or networks behind
+        run: |
+          test -z "$(docker ps -aq --filter name=skill-lab-)"
+          test -z "$(docker network ls -q --filter name=skill-lab-bench-)"

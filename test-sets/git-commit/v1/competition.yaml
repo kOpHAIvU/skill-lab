@@ -1,0 +1,8 @@
+# Installed next to the skill under test in every trigger run. Each is a folder under competition/.
+skills:
+  - name: pr-description
+    why: 'Writes the description of a pull request from its branch.'
+  - name: changelog
+    why: 'Release notes and CHANGELOG entries: the closest neighbour after PR descriptions.'
+  - name: code-review
+    why: 'Reviews diffs; users often ask for a review right before committing.'

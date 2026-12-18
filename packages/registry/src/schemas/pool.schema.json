@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/pool.schema.json",
+  "title": "registry/results/<hash>/<model>/<test-set@version>.json",
+  "description": "Every valid trigger run for one skill version, model and test set, pooled across signed runs, with the score ingest computed from them (spec \u00a79.3, \u00a710.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "hash",
+    "skill",
+    "path",
+    "model",
+    "test_set",
+    "runs",
+    "quick",
+    "score",
+    "fixes",
+    "updated_at"
+  ],
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "run_id",
+        "attempt",
+        "prompt",
+        "status"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "infra"
+          ]
+        },
+        "choice": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "skill",
+                "action",
+                "none"
+              ]
+            },
+            "skill": {
+              "type": "string"
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "recall",
+        "precision",
+        "tp",
+        "fn",
+        "fp",
+        "tn",
+        "thresholds",
+        "flaky"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete",
+            "advice"
+          ]
+        },
+        "recall": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "precision": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tp": {
+          "type": "integer"
+        },
+        "fn": {
+          "type": "integer"
+        },
+        "fp": {
+          "type": "integer"
+        },
+        "tn": {
+          "type": "integer"
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recall",
+            "precision"
+          ],
+          "properties": {
+            "recall": {
+              "type": "number"
+            },
+            "precision": {
+              "type": "number"
+            }
+          }
+        },
+        "flaky": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prompts": {
+          "type": "array",
+          "description": "Per-prompt results, in test-set order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text",
+              "should",
+              "runs",
+              "fired",
+              "excluded",
+              "outcome"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "should": {
+                "type": "boolean"
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fired": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "excluded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outcome": {
+                "enum": [
+                  "hit",
+                  "miss",
+                  "stolen",
+                  "correct",
+                  "incomplete"
+                ]
+              },
+              "instead": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "benchRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "run_id",
+        "attempt",
+        "case",
+        "arm",
+        "status",
+        "passed",
+        "cost_usd",
+        "duration_ms"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "integer"
+        },
+        "attempt": {
+          "type": "integer"
+        },
+        "case": {
+          "type": "string"
+        },
+        "arm": {
+          "enum": [
+            "with",
+            "without"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "infra"
+          ]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skill_used": {
+          "type": "boolean",
+          "description": "With arm: the session invoked the skill under test."
+        },
+        "failed_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels of checks that failed."
+        },
+        "stopped_at": {
+          "type": "integer",
+          "description": "The case stopped early at this many runs per arm in that qualify run."
+        }
+      }
+    },
+    "benchArm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "runs"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "benchScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "with",
+        "without",
+        "delta",
+        "delta_ci90",
+        "p",
+        "cost_ratio",
+        "duration_ratio",
+        "cases",
+        "worse_cases",
+        "excluded"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "helps",
+            "cheaper",
+            "fail",
+            "inconclusive",
+            "incomplete"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "with": {
+          "$ref": "#/$defs/benchArm"
+        },
+        "without": {
+          "$ref": "#/$defs/benchArm"
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta_ci90": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "low",
+                "high"
+              ],
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "p": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cost_ratio": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ratio": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "with",
+              "without",
+              "baseline_runs",
+              "delta",
+              "fisher_p",
+              "worse"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "with": {
+                "$ref": "#/$defs/benchArm"
+              },
+              "without": {
+                "$ref": "#/$defs/benchArm"
+              },
+              "baseline_runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "delta": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "fisher_p": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "worse": {
+                "type": "boolean"
+              },
+              "stopped_at": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "worse_cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runs_needed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "skill": {
+      "description": "Folder name, as Claude's Skill call names it.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Skill folder in the first repo it was ingested from.",
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "test_set": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+@[1-9][0-9]*$"
+    },
+    "runs": {
+      "description": "L3 runs; they decide G2.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    },
+    "quick": {
+      "description": "L2 quick-check runs: advice only.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    },
+    "score": {
+      "$ref": "#/$defs/score"
+    },
+    "quick_score": {
+      "$ref": "#/$defs/score"
+    },
+    "fixes": {
+      "description": "Trigger fixes from the pooled score, and the newest L1 review's fixes.",
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/kOpHAIvU/skill-lab/registry/skill.schema.json#/$defs/fix"
+      }
+    },
+    "deleted_runs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "disputed": {
+      "type": "boolean"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bench_runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/benchRun"
+      },
+      "description": "L4 runs of this skill version, both arms."
+    },
+    "bench_score": {
+      "$ref": "#/$defs/benchScore"
+    }
+  }
+}

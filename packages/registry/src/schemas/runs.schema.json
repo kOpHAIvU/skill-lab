@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/runs.schema.json",
+  "title": "registry/runs/<owner>/<repo>.json",
+  "description": "Every run of qualify.yml ingest has seen in a source repo, kept even after the run is deleted (spec §9.3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "owner", "repo", "runs"],
+  "properties": {
+    "version": { "const": 1 },
+    "owner": { "type": "string" },
+    "repo": { "type": "string" },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "attempt", "workflow_sha", "first_seen", "last_seen", "state"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "attempt": { "type": "integer", "minimum": 1 },
+          "workflow_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "first_seen": { "type": "string", "format": "date-time" },
+          "last_seen": { "type": "string", "format": "date-time" },
+          "state": {
+            "description": "seen: in progress or not yet downloaded. ingested: pooled. rejected: failed a check. no-results: finished without results (dry run, failure). deleted: was seen, now gone.",
+            "enum": ["seen", "ingested", "rejected", "no-results", "deleted"]
+          },
+          "reason": { "type": "string", "maxLength": 500 },
+          "hashes": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+        }
+      }
+    }
+  }
+}

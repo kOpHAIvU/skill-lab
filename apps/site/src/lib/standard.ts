@@ -13,7 +13,7 @@ export const lintRules = data.lint as readonly { id: string; severity: Severity;
 
 export interface TestSetRow {
   category: string;
-  /** Version folders, newest first (`3`, `2`, …). Empty when the category has no published version yet. */
+  /** Version numbers from the `v<n>` folders, newest first (`3`, `2`, …). Empty when nothing is published yet. */
   versions: string[];
 }
 
@@ -31,13 +31,15 @@ const dirs = (path: string) => {
   }
 };
 
-/** Categories and their versions from test-sets/<category>/<version>/ (spec §10.5). Nothing is published yet in P0. */
+/** Categories and their versions from test-sets/<category>/v<n>/ (spec §12), named `<category>@<n>` like results. */
 export function loadTestSets(): TestSetRow[] {
   const root = testSetsDir();
   return dirs(root)
     .sort()
     .map((category) => ({
       category,
-      versions: dirs(join(root, category)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })),
+      versions: dirs(join(root, category))
+        .flatMap((v) => /^v([1-9][0-9]*)$/.exec(v)?.[1] ?? [])
+        .sort((a, b) => Number(b) - Number(a)),
     }));
 }

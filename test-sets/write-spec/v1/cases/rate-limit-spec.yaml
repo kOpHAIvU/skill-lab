@@ -1,0 +1,35 @@
+# Draft for review: a spec from a short request, in an empty project.
+name: rate-limit-spec
+prompt: |
+  We need rate limiting on our public REST API: 100 requests per minute per API key, a 429 response with a
+  Retry-After header when the limit is hit, and an exemption list for internal keys. Write the spec and save it
+  as docs/specs/rate-limiting.md.
+checks:
+  - { type: file_exists, path: docs/specs/rate-limiting.md }
+  - type: regex
+    name: has a goals section
+    target: file
+    path: docs/specs/rate-limiting.md
+    pattern: '^#{1,4} .*\bgoals?\b'
+    flags: im
+  - type: regex
+    name: has a non-goals section
+    target: file
+    path: docs/specs/rate-limiting.md
+    pattern: '^#{1,4} .*non-goals?'
+    flags: im
+  - type: regex
+    name: has acceptance criteria
+    target: file
+    path: docs/specs/rate-limiting.md
+    pattern: 'acceptance criteria'
+    flags: i
+  - type: regex
+    name: keeps the stated numbers
+    target: file
+    path: docs/specs/rate-limiting.md
+    pattern: '100[\s\S]*429|429[\s\S]*100'
+  - type: llm
+    criteria: Every acceptance criterion can be tested; each names a situation and an observable result.
+runs: 5
+timeout_seconds: 600

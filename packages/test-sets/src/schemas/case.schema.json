@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/test-sets/case.schema.json",
+  "title": "test-sets/<category>/v<n>/cases/<name>.yaml",
+  "description": "One L4 benchmark case (spec §10.5). A run passes when every check passes; llm checks can only fail a run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "prompt", "checks"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "repo": {
+      "description": "Sample repo for this case; the test set's sample_repo when absent, an empty project when both are absent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "ref"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
+        "ref": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Full commit sha." }
+      }
+    },
+    "setup": {
+      "description": "Shell commands run in the repo before Claude starts. A failing setup is an infrastructure failure.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "maxItems": 10
+    },
+    "prompt": { "type": "string", "minLength": 1 },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "run"],
+            "properties": {
+              "type": { "const": "command" },
+              "name": { "type": "string" },
+              "run": { "type": "string", "minLength": 1 },
+              "expect_exit": { "type": "integer", "minimum": 0, "maximum": 255, "default": 0 },
+              "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "path"],
+            "properties": {
+              "type": { "const": "file_exists" },
+              "name": { "type": "string" },
+              "path": { "type": "string", "minLength": 1, "description": "Glob relative to the repo: *, ** and ?." }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "target", "pattern"],
+            "properties": {
+              "type": { "const": "regex" },
+              "name": { "type": "string" },
+              "target": { "enum": ["diff", "output", "file"] },
+              "path": { "type": "string", "minLength": 1 },
+              "pattern": { "type": "string", "minLength": 1 },
+              "flags": { "type": "string", "pattern": "^[imsu]*$" },
+              "absent": { "type": "boolean", "description": "Pass when the pattern does not match." }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "criteria"],
+            "properties": {
+              "type": { "const": "llm" },
+              "name": { "type": "string" },
+              "criteria": { "type": "string", "minLength": 1 }
+            }
+          }
+        ]
+      }
+    },
+    "runs": { "type": "integer", "minimum": 1, "maximum": 30, "default": 5 },
+    "timeout_seconds": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 900 }
+  }
+}

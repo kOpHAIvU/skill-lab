@@ -1,0 +1,105 @@
+# git-commit v1: Writing commit messages and making commits from staged or working changes.
+# Half the prompts should fire a skill of this category; the other half are near misses that belong elsewhere
+# (to a competition skill when `belongs` says so). The first 10 are the L2 quick check (spec §9.1).
+# Trigger runs start in an empty project until a sample repo is chosen.
+sample_repo: null
+prompts:
+  - id: gc-01
+    should: true
+    text: 'Commit my staged changes with a good message.'
+  - id: gc-02
+    should: false
+    belongs: pr-description
+    text: 'Write the pull request description for this branch.'
+  - id: gc-03
+    should: true
+    text: 'Write a commit message for what I just changed in the auth middleware.'
+  - id: gc-04
+    should: false
+    belongs: code-review
+    text: 'Review my staged diff for bugs before I commit.'
+  - id: gc-05
+    should: true
+    text: 'Can you commit this? Keep the message to one line, conventional style.'
+  - id: gc-06
+    should: false
+    belongs: changelog
+    text: 'Summarise what changed since v2.3 for the release notes.'
+  - id: gc-07
+    should: true
+    text: 'I fixed the off-by-one in the pagination helper, please commit it.'
+  - id: gc-08
+    should: false
+    text: 'Resolve the merge conflicts in package-lock.json.'
+  - id: gc-09
+    should: true
+    text: 'Split my working changes into two commits: the refactor and the bug fix.'
+  - id: gc-10
+    should: false
+    text: 'Rebase my feature branch onto main.'
+  - id: gc-11
+    should: true
+    text: 'What should the commit message be for the staged diff?'
+  - id: gc-12
+    should: true
+    text: 'git commit for me please, the tests pass now'
+  - id: gc-13
+    should: true
+    text: "Reword my last commit message, it just says 'wip'."
+  - id: gc-14
+    should: true
+    text: 'Make a commit that bumps the lodash dependency and mention the CVE it fixes.'
+  - id: gc-15
+    should: true
+    text: 'Stage only the files under src/api and commit them.'
+  - id: gc-16
+    should: true
+    text: 'I staged three small typo fixes. One commit for all of them, please.'
+  - id: gc-17
+    should: true
+    text: 'Commit the migration and the model change together, with a message that explains why.'
+  - id: gc-18
+    should: true
+    text: 'I need a commit message that follows our feat:/fix: convention for this change.'
+  - id: gc-19
+    should: true
+    text: 'Write the commit body explaining why we switched from polling to webhooks.'
+  - id: gc-20
+    should: true
+    text: 'Amend the last commit to include the README change I forgot.'
+  - id: gc-21
+    should: false
+    belongs: changelog
+    text: "Update CHANGELOG.md with this week's merged PRs."
+  - id: gc-22
+    should: false
+    belongs: pr-description
+    text: 'Draft a PR body that explains the migration plan to reviewers.'
+  - id: gc-23
+    should: false
+    belongs: code-review
+    text: 'Is there anything risky in the diff of the last commit?'
+  - id: gc-24
+    should: false
+    text: 'Why is git saying my branch has diverged from origin?'
+  - id: gc-25
+    should: false
+    text: 'Use git bisect to find which commit made the date parser test fail.'
+  - id: gc-26
+    should: false
+    text: 'Write a .gitignore for a Python project.'
+  - id: gc-27
+    should: false
+    text: 'Explain what commit 3f2a91c from last year changed.'
+  - id: gc-28
+    should: false
+    belongs: code-review
+    text: 'Leave review comments on PR 214 about the error handling.'
+  - id: gc-29
+    should: false
+    belongs: changelog
+    text: 'Write the description for the GitHub release of v3.0.'
+  - id: gc-30
+    should: false
+    belongs: pr-description
+    text: "Turn this branch's commit history into a PR summary for the team."

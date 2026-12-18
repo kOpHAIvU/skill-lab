@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/test-sets/thresholds.schema.json",
+  "title": "Thresholds (test-sets/<category>/v<n>/thresholds.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["g2"],
+  "properties": {
+    "g2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recall", "precision"],
+      "properties": {
+        "recall": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "precision": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

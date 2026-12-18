@@ -1,0 +1,138 @@
+# Reusable workflow authors call from their own repo (spec §10.1):
+#
+#   jobs:
+#     qualify:
+#       uses: kOpHAIvU/skill-lab/.github/workflows/qualify.yml@<pinned sha>
+#       with: { config: .skill-lab.yml, dry_run: false }
+#       secrets: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+#       permissions: { contents: read, id-token: write, attestations: write }
+#
+# Steps 1-10 of spec §10.2 for L0-L3. The Skill Lab code is checked out at the exact commit of this workflow file, read
+# from the job's OIDC token, so the code that runs is the code the signature names. Nothing from the author's repo is
+# executed: skills are read as files, and Claude only ever sees copies of them in throwaway workspaces.
+name: Skill Lab qualify
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path of .skill-lab.yml in the calling repo
+        type: string
+        default: .skill-lab.yml
+      dry_run:
+        description: Print the plan and its estimate only; nothing is sent to Claude
+        type: boolean
+        default: false
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: false
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+    outputs:
+      results-artifact:
+        description: Name of the uploaded results.json artifact (empty on a dry run)
+        value: ${{ jobs.qualify.outputs.artifact }}
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      artifact: ${{ !inputs.dry_run && 'skill-lab-results' || '' }}
+    steps:
+      - name: Find the Skill Lab commit this workflow runs from
+        id: self
+        run: |
+          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=skill-lab" | jq -r .value)
+          claims=$(printf '%s' "$token" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#claims} % 4 )) -ne 0 ]; do claims="$claims="; done
+          claims=$(printf '%s' "$claims" | base64 -d)
+          ref=$(printf '%s' "$claims" | jq -r .job_workflow_ref)
+          sha=$(printf '%s' "$claims" | jq -r .job_workflow_sha)
+          repo=${ref%%/.github/workflows/*}
+          case "$ref" in
+            */.github/workflows/qualify.yml@*) ;;
+            *) echo "::error::Unexpected workflow ref: $ref"; exit 1 ;;
+          esac
+          if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then echo "::error::No workflow commit in the token"; exit 1; fi
+          echo "repo=$repo" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the skills
+        uses: actions/checkout@v4
+        with:
+          path: author
+          persist-credentials: false
+
+      - name: Check out Skill Lab at that commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.self.outputs.repo }}
+          ref: ${{ steps.self.outputs.sha }}
+          path: skill-lab
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Skill Lab
+        working-directory: skill-lab
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Install Claude Code
+        if: ${{ !inputs.dry_run }}
+        working-directory: skill-lab
+        run: |
+          version=$(node_modules/.bin/tsx -e "import { CLAUDE_CODE_VERSION } from '@skill-lab/runner'; console.log(CLAUDE_CODE_VERSION)")
+          npm install -g "@anthropic-ai/claude-code@$version"
+          claude --version
+
+      - name: Plan and run
+        working-directory: skill-lab
+        env:
+          CONFIG: ${{ inputs.config }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SKILL_LAB_WORKFLOW_REPO: ${{ steps.self.outputs.repo }}
+          SKILL_LAB_WORKFLOW_SHA: ${{ steps.self.outputs.sha }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          case "$CONFIG" in /*|*..*) echo "::error::config must be a path inside the repo"; exit 2 ;; esac
+          args=(qualify --root ../author --config "../author/$CONFIG" --summary ../summary.md --sandbox docker)
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          else
+            if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+              echo "::error::Pass ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a secret, or set dry_run: true."
+              exit 2
+            fi
+            args+=(--out ../results.json)
+          fi
+          node_modules/.bin/tsx apps/cli/src/bin.ts "${args[@]}"
+
+      - name: Job summary
+        if: ${{ always() }}
+        run: if [ -f summary.md ]; then cat summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload results.json
+        id: upload
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-lab-results
+          path: results.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Sign results.json
+        if: ${{ !inputs.dry_run }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: results.json

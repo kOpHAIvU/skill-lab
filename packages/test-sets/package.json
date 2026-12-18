@@ -1,0 +1,18 @@
+{
+  "name": "@skill-lab/test-sets",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Loads and checks test-sets/<category>/v<n>/: trigger prompts, competition set, thresholds (spec \u00a77.4, \u00a79.1, \u00a710.5).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/lint-core": "0.0.0",
+    "@skill-lab/planner": "0.0.0",
+    "@skill-lab/runner": "0.0.0",
+    "@skill-lab/safety": "0.0.0",
+    "ajv": "^8.20.0",
+    "yaml": "^2.9.1"
+  }
+}

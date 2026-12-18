@@ -3,12 +3,13 @@ import { CatalogBrowser } from '@/components/catalog-browser';
 import { PageIntro } from '@/components/page-intro';
 import { isLocale } from '@/i18n/dictionaries';
 import { pageDictionary } from '@/lib/page';
-import { loadIndex } from '@/lib/registry';
+import { shownVerdict } from '@/lib/bench';
+import { loadIndex, loadPools } from '@/lib/registry';
 
 export default async function CatalogPage({ params }: { params: Promise<{ lang: string }> }) {
   const t = await pageDictionary(params);
   const { lang } = await params;
-  const { skills } = loadIndex();
+  const skills = loadIndex().skills.map((s) => ({ ...s, verdict: shownVerdict(s.verdict, loadPools(s.hash)) }));
   return (
     <>
       <PageIntro title={t.catalog.title} lead={t.catalog.lead} />

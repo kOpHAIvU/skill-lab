@@ -1,0 +1,75 @@
+name: submit
+
+# Adds a submitted source to registry/sources.yaml (spec §12, §15).
+# The issue body is untrusted: it reaches the script only through an environment variable, never a shell interpolation.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: registry-write
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Count open submissions by this user
+        id: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          REPO: ${{ github.repository }}
+        run: |
+          count=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=submission -f creator="$AUTHOR" -f per_page=100 --jq 'length')
+          echo "open=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Decide
+        id: decide
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          OPEN_BY_AUTHOR: ${{ steps.count.outputs.open }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+        run: npx tsx packages/registry/src/submit-cli.ts
+
+      - name: Commit the new source
+        if: steps.decide.outputs.action == 'add'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'skill-lab[bot]'
+          git config user.email 'skill-lab[bot]@users.noreply.github.com'
+          git add registry/sources.yaml
+          git commit -m "Registry: Add source from #$ISSUE_NUMBER"
+          git push
+
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ACTION: ${{ steps.decide.outputs.action }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$COMMENT_FILE"
+          case "$ACTION" in
+            duplicate) gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" ;;
+            reject) gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" ;;
+          esac

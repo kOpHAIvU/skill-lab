@@ -321,3 +321,39 @@ describe('qualify', () => {
     expect(await run(['qualify', '--dry-run'], root)).toMatchObject({ code: 2 });
   });
 });
+
+describe('bench', () => {
+  const FAKE = new URL('../../../fixtures/bench/fake-claude.mjs', import.meta.url).pathname;
+  const SKILL = new URL('../../../fixtures/bench/skill/lock-accounts', import.meta.url).pathname;
+
+  it('runs one case and reports each check', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'skill-lab-bench-cli-'));
+    await mkdir(join(dir, 'cases'));
+    await writeFile(
+      join(dir, 'cases', 'lock.yaml'),
+      'name: lock\nprompt: Lock accounts.\nchecks:\n  - { type: regex, target: diff, pattern: ACCOUNT_LOCKED }\n  - { type: llm, criteria: An enum. }\n',
+    );
+    process.env['SKILL_LAB_CLAUDE'] = FAKE;
+    try {
+      const ok = await run(
+        ['bench', SKILL, '--case', 'cases/lock.yaml', '--model', 'm', '--runs', '2', '--out', 'r.json'],
+        dir,
+      );
+      expect(ok.code).toBe(0);
+      expect(ok.out).toContain('lock (with skill) run 2: PASS');
+      expect(ok.out).toContain('skills used: lock-accounts');
+      const runs = JSON.parse(await readFile(join(dir, 'r.json'), 'utf8')) as { passed: boolean }[];
+      expect(runs.map((r) => r.passed)).toEqual([true, true]);
+    } finally {
+      delete process.env['SKILL_LAB_CLAUDE'];
+    }
+  });
+
+  it('explains what is missing', async () => {
+    expect((await run(['bench', SKILL, '--model', 'm'])).out).toMatch(/--case is required/);
+    expect((await run(['bench', SKILL, '--case', 'x.yaml', '--model', 'm', '--arm', 'both'])).code).toBe(2);
+    expect((await run(['bench', SKILL, '--case', 'missing.yaml', '--model', 'm'])).out).toMatch(
+      /missing\.yaml: missing/,
+    );
+  });
+});

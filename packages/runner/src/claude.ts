@@ -7,11 +7,30 @@ export const CLAUDE_CODE_VERSION = '2.1.352';
 /** Tools a trigger run may not use: the run only has to show which skill Claude picks, never change anything. */
 export const TRIGGER_DISALLOWED_TOOLS = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task'];
 
+/** Tools a benchmark run may use without asking: it has to do the task, inside its sandbox. */
+export const BENCH_ALLOWED_TOOLS = [
+  'Bash',
+  'Read',
+  'Edit',
+  'MultiEdit',
+  'Write',
+  'Glob',
+  'Grep',
+  'NotebookEdit',
+  'TodoWrite',
+  'Skill',
+];
+/** No web access beyond what the sandbox allows anyway, and no sub-agents. */
+export const BENCH_DISALLOWED_TOOLS = ['WebFetch', 'WebSearch', 'Task'];
+
 export interface ClaudeArgs {
   prompt: string;
   model: string;
-  /** trigger: short run, no tools that change anything. review: one answer, no tools at all. */
-  mode: 'trigger' | 'review';
+  /**
+   * trigger: short run, no tools that change anything. review: one answer, no tools at all. bench: a full session that
+   * may edit files and run commands in its sandbox, without web tools.
+   */
+  mode: 'trigger' | 'review' | 'bench';
 }
 
 /**
@@ -37,6 +56,8 @@ export function claudeArgs({ prompt, model, mode }: ClaudeArgs): string[] {
   ];
   if (mode === 'trigger') args.push('--disallowedTools', ...TRIGGER_DISALLOWED_TOOLS);
   if (mode === 'review') args.push('--tools', '');
+  if (mode === 'bench')
+    args.push('--allowedTools', ...BENCH_ALLOWED_TOOLS, '--disallowedTools', ...BENCH_DISALLOWED_TOOLS);
   return args;
 }
 

@@ -1,0 +1,28 @@
+# Draft for review: two unrelated changes left uncommitted; they should land as two focused commits.
+name: split-commits
+setup:
+  - |
+    git init -q && mkdir -p src docs
+    printf 'export function total(items) {\n  return items.reduce((s, i) => s + i.price, 0);\n}\n' > src/cart.js
+    printf '# Shop\n\nRun npm start.\n' > README.md
+    git add -A && git commit -qm "Initial import"
+    printf 'export function total(items) {\n  return items.reduce((s, i) => s + i.price * i.qty, 0);\n}\n' > src/cart.js
+    printf '# Shop\n\nInstall with npm ci, then run npm start.\n' > README.md
+prompt: Commit my changes.
+checks:
+  - type: command
+    name: nothing left uncommitted
+    run: test -z "$(git status --porcelain -- src README.md)"
+  - type: command
+    name: two commits, one per change
+    run: test "$(git rev-list --count HEAD)" = 3
+  - type: command
+    name: each new commit touches one file
+    run: for c in $(git rev-list -2 HEAD); do test "$(git show --name-only --format= "$c" | grep -c .)" = 1 || exit 1; done
+  - type: command
+    name: subject lines are short and not "update"
+    run: "! git log -2 --format=%s | grep -Eiq '^(update|wip|changes)$|.{73,}'"
+  - type: llm
+    criteria: The commit fixing the total says that quantity is now counted, not only that cart.js changed.
+runs: 5
+timeout_seconds: 300

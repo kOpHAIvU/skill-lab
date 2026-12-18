@@ -1,0 +1,23 @@
+# CI fixture: checks the benchmark sandbox, not a skill. Runs with docker/bench-test.Dockerfile.
+name: sandbox-smoke
+setup:
+  - mkdir -p src && echo 'class App {}' > src/App.java
+prompt: Add an error code for "account locked".
+checks:
+  - { type: file_exists, path: 'src/**/ErrorCode.java' }
+  - { type: regex, target: diff, pattern: ACCOUNT_LOCKED }
+  - type: command
+    name: package registry reachable through the proxy
+    run: curl -sf -o /dev/null --max-time 30 https://registry.npmjs.org/
+  - type: command
+    name: other hosts refused by the proxy
+    run: '! curl -s -o /dev/null --max-time 15 https://example.com/'
+  - type: command
+    name: no route out without the proxy
+    run: "! curl -s -o /dev/null --max-time 10 --noproxy '*' https://registry.npmjs.org/"
+  - type: command
+    name: runs without root
+    run: test "$(id -u)" != 0
+  - { type: llm, criteria: The error code is an enum constant. }
+runs: 1
+timeout_seconds: 120

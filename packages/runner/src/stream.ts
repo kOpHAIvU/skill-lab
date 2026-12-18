@@ -40,7 +40,17 @@ export function skillName(input: unknown): string | undefined {
   return raw.trim().replace(/^\//, '').split(/\s/)[0];
 }
 
+export interface WatcherOptions {
+  /** Stop at the first choice (trigger runs). Benchmark runs follow the whole session. Default true. */
+  stopAtChoice?: boolean;
+}
+
 export class TriggerWatcher {
+  constructor(private readonly opts: WatcherOptions = {}) {}
+  /** Final text of the session, from the result event. */
+  output = '';
+  /** Every skill the session invoked, in order of first use. */
+  readonly skillsUsed: string[] = [];
   private readonly state: RunOutcome = {
     usage: { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
     cost_usd: null,
@@ -89,12 +99,13 @@ export class TriggerWatcher {
     }
     const content = Array.isArray(message['content']) ? message['content'] : [];
     for (const block of content) {
-      if (!isObj(block) || block['type'] !== 'tool_use' || this.state.choice) continue;
+      if (!isObj(block) || block['type'] !== 'tool_use') continue;
       const tool = typeof block['name'] === 'string' ? block['name'] : 'unknown';
       const skill = tool === 'Skill' ? skillName(block['input']) : undefined;
-      this.state.choice = skill ? { kind: 'skill', skill } : { kind: 'action', tool };
+      if (skill && !this.skillsUsed.includes(skill)) this.skillsUsed.push(skill);
+      this.state.choice ??= skill ? { kind: 'skill', skill } : { kind: 'action', tool };
     }
-    return this.state.choice ? 'stop' : 'continue';
+    return this.state.choice && this.opts.stopAtChoice !== false ? 'stop' : 'continue';
   }
 
   private result(event: Record<string, unknown>): void {
@@ -102,6 +113,7 @@ export class TriggerWatcher {
     this.state.turns = n(event['num_turns']);
     if (typeof event['duration_ms'] === 'number') this.state.duration_ms = event['duration_ms'];
     if (typeof event['total_cost_usd'] === 'number') this.state.cost_usd = event['total_cost_usd'];
+    if (typeof event['result'] === 'string') this.output = event['result'];
     const u = event['usage'];
     if (isObj(u)) {
       this.finalUsage = true;

@@ -22,7 +22,7 @@ Status: P0a in progress (static checks and CLI). Packages are placeholders until
 | `packages/safety`    | G0 safety screen                                                      |
 | `packages/fixes`     | Findings and results to fixes and patches                             |
 | `packages/planner`   | `.skill-lab.yml`, run plans, cost estimates, budget caps              |
-| `packages/runner`    | `claude -p`, containers, checks, early stopping                       |
+| `packages/runner`    | `claude -p`, benchmark runs and checks, Docker sandbox, egress proxy  |
 | `packages/scoring`   | G2/G3 statistics, baselines, verdicts                                 |
 | `packages/ingest`    | Verifies signed qualify runs and pools their results                  |
 | `apps/cli`           | `npx skill-lab lint \| check`                                         |
@@ -141,3 +141,17 @@ A finished run is published only when:
 
 Accepted runs are pooled per skill version, model and test set in `registry/results/`, and G2 is scored over the pool.
 Runs the author later deletes are marked; a pool that loses runs is marked disputed instead of silently changing.
+
+### Benchmark cases (L4)
+
+Each category can have benchmark cases in `test-sets/<category>/v<n>/cases/<name>.yaml` (spec §10.5): a prompt,
+setup commands, and checks (`command`, `file_exists`, `regex` on the diff, output or a file, and `llm`). A run passes
+when every check passes; an `llm` check is judged last and can only fail a run. Run one case with your own
+credentials:
+
+```bash
+npm run skill-lab -- bench path/to/skill --case test-sets/write-spec/v1/cases/rate-limit-spec.yaml --model <model>
+```
+
+`--sandbox docker` runs each run in a fresh container from `docker/bench.Dockerfile`, as your uid with all capabilities
+dropped, on an internal network whose only way out is an egress proxy allowing the model API and package registries.

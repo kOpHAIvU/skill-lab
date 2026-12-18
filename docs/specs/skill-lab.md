@@ -549,6 +549,10 @@ test-sets/<category>/v<n>/      # prompts.yaml, cases/*.yaml, competition.yaml, 
 
 Writes come only from this repo's Actions (bot commits) or from reviewed pull requests.
 
+The JSON Schemas for these files live in `packages/registry/src/schemas/`; CI checks every file in `registry/`
+against them (`npm run registry:check`). Skill records store findings with excerpts of at most 400 characters and the
+mechanical patch, never a copy of the skill.
+
 ## 13. Site
 
 Next.js 16 static export (`output: 'export'`), React 19, `@vulh/dsys`, English and Vietnamese. It reads

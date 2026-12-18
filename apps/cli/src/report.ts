@@ -101,3 +101,29 @@ export function toSarif(report: Report): string {
   };
   return `${JSON.stringify(sarif, null, 2)}\n`;
 }
+
+/** Workflow-command escaping: https://docs.github.com/actions/reference/workflow-commands-for-github-actions */
+const escData = (s: string) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escProp = (s: string) => escData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+const COMMAND = { error: 'error', warning: 'warning', info: 'notice' } as const;
+
+/**
+ * GitHub Actions workflow commands: one annotation per finding, on the file and line, with the suggested fix.
+ * Works on any repo without code scanning or extra permissions; the last line is the plain-text summary.
+ */
+export function toGithub(report: Report): string {
+  const out: string[] = [];
+  for (const s of report.skills) {
+    for (const f of s.findings) {
+      const fix = s.fixes.find((x) => x.where === f.location);
+      const props = [`file=${escProp(f.location.file)}`];
+      if (f.location.line) props.push(`line=${f.location.line}`);
+      props.push(`title=${escProp(`skill-lab ${f.rule}`)}`);
+      const message = fix ? `${f.message}\nFix (${fix.confidence}): ${fix.suggestion}` : f.message;
+      out.push(`::${COMMAND[f.severity]} ${props.join(',')}::${escData(message)}`);
+    }
+  }
+  const summary = toText(report).trimEnd().split('\n').at(-1) ?? '';
+  out.push(summary);
+  return `${out.join('\n')}\n`;
+}

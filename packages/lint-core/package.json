@@ -2,9 +2,12 @@
   "name": "@skill-lab/lint-core",
   "version": "0.0.0",
   "private": true,
-  "description": "G1 lint rules and reference resolution (spec \u00a78.1, \u00a78.3).",
+  "description": "G1 lint rules and reference resolution (spec §8.1, §8.3).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }

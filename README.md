@@ -52,3 +52,35 @@ npm run skill-lab -- check . --format sarif --out skill-lab.sarif --fix-patch fi
 
 Exit codes: 0 every gate passed, 1 a gate failed, 2 usage error. The patch holds only `mechanical` fixes; apply it with
 `git apply fixes.diff`.
+
+`--format github` prints GitHub Actions workflow commands, so each finding shows up as an annotation on the pull
+request.
+
+## GitHub Action
+
+Run the same checks in a skill repo's pull requests. Findings show up as annotations on the changed lines, with the
+suggested fix, and the full report goes in the job summary. Pin the action to a commit SHA:
+
+```yaml
+# .github/workflows/skill-lab.yml
+name: Skill Lab
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: kOpHAIvU/skill-lab@<sha>
+        with:
+          path: .claude/skills # a skill folder, or a folder to search; default .
+          fail-on: error # or never, to annotate only
+```
+
+Inputs: `path`, `fail-on`, `sarif-file` (also write SARIF, e.g. for `github/codeql-action/upload-sarif`, which needs
+`security-events: write` and code scanning on the repo) and `fix-patch` (also write the mechanical fixes as a patch).
+Output: `result`, `pass` or `fail`. The action installs this repo's dependencies on each run (about a minute) until the
+CLI is published to npm. `.github/workflows/action.yml` tests it on `fixtures/action/`.

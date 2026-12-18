@@ -1,0 +1,65 @@
+name: Action
+
+# Runs this repo's GitHub Action (action.yml) on the fixtures in fixtures/action, the way an author's workflow would.
+# The broken fixture's findings show up as annotations on the pull request.
+on:
+  pull_request:
+    paths:
+      - action.yml
+      - .github/workflows/action.yml
+      - apps/cli/**
+      - packages/lint-core/**
+      - packages/safety/**
+      - packages/fixes/**
+      - fixtures/action/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: sl
+        uses: ./
+        with:
+          path: fixtures/action/clean
+      - name: Expect a pass
+        env:
+          RESULT: ${{ steps.sl.outputs.result }}
+        run: test "$RESULT" = pass
+
+  broken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: sl
+        uses: ./
+        continue-on-error: true
+        with:
+          path: fixtures/action/broken
+          sarif-file: ${{ runner.temp }}/skill-lab.sarif
+          fix-patch: ${{ runner.temp }}/fixes.diff
+      - name: Expect a failure, a SARIF report and a patch that applies
+        env:
+          OUTCOME: ${{ steps.sl.outcome }}
+          RESULT: ${{ steps.sl.outputs.result }}
+          SARIF: ${{ runner.temp }}/skill-lab.sarif
+          PATCH: ${{ runner.temp }}/fixes.diff
+        run: |
+          test "$OUTCOME" = failure
+          test "$RESULT" = fail
+          node -e 'const s = require(process.argv[1]); if (!s.runs[0].results.some((r) => r.ruleId === "refs/broken-link")) process.exit(1)' "$SARIF"
+          git apply --check "$PATCH"

@@ -98,6 +98,22 @@ describe('lint and check', () => {
     });
   });
 
+  it('writes GitHub annotations with escaped properties and messages', async () => {
+    const root = await fixture({
+      'skills/x,y/SKILL.md': skillMd('x,y', '# X\n\nSee [setup](./missing.md).\n'),
+    });
+    const { code, out } = await run(['check', '.', '--format', 'github'], root);
+    expect(code).toBe(1);
+    const lines = out.trimEnd().split('\n');
+    expect(lines).toContainEqual(
+      expect.stringMatching(
+        /^::error file=skills\/x%2Cy\/SKILL\.md,line=8,title=skill-lab refs\/broken-link::Link `\.\/missing\.md`.*%0AFix \(/,
+      ),
+    );
+    expect(lines.filter((l) => l.startsWith('::')).every((l) => !l.slice(2).includes('\n'))).toBe(true);
+    expect(lines.at(-1)).toMatch(/^1 skill checked: 1 failing\./);
+  });
+
   it('writes a patch with --fix-patch that git apply accepts', async () => {
     const root = await fixture({
       'skills/x/SKILL.md': skillMd('y', '# X\n\nTokens are in `src/theme.ts`.\n'),

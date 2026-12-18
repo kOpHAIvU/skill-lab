@@ -1,6 +1,8 @@
 import { descriptionMissing, noWhen, overListingCap, overUploadCap, tooShort } from './rules/description.js';
 import { frontmatterMissing, nameInvalid, nameMismatch, unknownKey } from './rules/frontmatter.js';
+import { descriptionOverlap, identical } from './rules/dup.js';
 import { noLicense } from './rules/meta.js';
+import { brokenLink, missingPath, missingScript, missingSkill, unverifiable } from './rules/refs.js';
 import { overCompactionBudget, tooLong } from './rules/size.js';
 import type { Finding, RepoContext, Rule, Severity, Skill } from './types.js';
 
@@ -16,7 +18,14 @@ export const rules: readonly Rule[] = [
   noWhen,
   tooLong,
   overCompactionBudget,
+  brokenLink,
+  missingPath,
+  missingScript,
+  missingSkill,
+  unverifiable,
   noLicense,
+  identical,
+  descriptionOverlap,
 ];
 
 const rank: Record<Severity, number> = { error: 0, warning: 1, info: 2 };

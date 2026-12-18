@@ -25,5 +25,8 @@ const decision = decide({
 if (decision.action === 'add') await writeSources(root, decision.sources);
 await writeFile(env('COMMENT_FILE'), `${decision.comment}\n`);
 const output = process.env['GITHUB_OUTPUT'];
-if (output) await appendFile(output, `action=${decision.action}\n`);
+if (output) {
+  const only = decision.action === 'add' ? `${decision.source.owner}/${decision.source.repo}` : '';
+  await appendFile(output, `action=${decision.action}\nonly=${only}\n`);
+}
 process.stdout.write(`${decision.action}\n`);

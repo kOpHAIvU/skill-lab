@@ -296,7 +296,7 @@ report proposes (§11).
 | `refs/missing-script` | error | `npm run x` with no `x`, missing script file, unknown Make target. | Closest existing script/target |
 | `refs/missing-skill` | warning | Names a skill not in the same repo or plugin. | Closest skill name, or state it is external |
 | `refs/unverifiable` | info | Target outside what can be checked. | – |
-| `refs/dead-url` | warning | External URL answering 4xx/5xx (checked in the daily run). | Remove or replace; archived URL if one exists |
+| `refs/dead-url` | warning | External URL answering 4xx/5xx (checked in the daily run; 401, 403, 405 and 429 mean "refused", not "gone", and private addresses are never requested). | Remove or replace; archived URL if one exists |
 | `meta/no-license` | warning | No license in frontmatter or repo. | Add `license:` |
 | `meta/stale` | info | Skill untouched for over 12 months while the repo is active. | – |
 | `dup/identical` | info | Same content hash as a skill already known; the report links the earliest copy. | Link to upstream |

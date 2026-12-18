@@ -1,4 +1,5 @@
 /** G1 lint rules and reference resolution (spec §8.1, §8.3). */
+export * from './discover.js';
 export * from './frontmatter.js';
 export * from './lint.js';
 export * from './refs.js';

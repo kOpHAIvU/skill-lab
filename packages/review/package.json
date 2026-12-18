@@ -1,0 +1,16 @@
+{
+  "name": "@skill-lab/review",
+  "version": "0.0.0",
+  "private": true,
+  "description": "L1 review: one Claude call, a fixed JSON answer, fixes labelled as Claude's (spec §8.1, §10.2 step 4, §11.2).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/fixes": "0.0.0",
+    "@skill-lab/lint-core": "0.0.0",
+    "@skill-lab/runner": "0.0.0",
+    "ajv": "^8.20.0"
+  }
+}

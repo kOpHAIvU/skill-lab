@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/review.schema.json",
+  "title": "L1 review answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "sections", "unclear"],
+  "properties": {
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "reason"],
+      "properties": {
+        "verdict": { "enum": ["keep", "rewrite"] },
+        "proposed": { "type": "string", "minLength": 1, "maxLength": 1536 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 600 }
+      },
+      "if": { "properties": { "verdict": { "const": "rewrite" } } },
+      "then": { "properties": { "proposed": true }, "required": ["proposed"] }
+    },
+    "sections": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "action", "reason"],
+        "properties": {
+          "heading": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "action": { "enum": ["move", "cut"] },
+          "file": { "type": "string", "pattern": "^references/[A-Za-z0-9._/-]+\\.md$", "maxLength": 120 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 600 }
+        }
+      }
+    },
+    "unclear": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "quote", "problem", "suggestion"],
+        "properties": {
+          "line": { "type": "integer", "minimum": 1 },
+          "quote": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "problem": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "suggestion": { "type": "string", "minLength": 1, "maxLength": 800 }
+        }
+      }
+    }
+  }
+}

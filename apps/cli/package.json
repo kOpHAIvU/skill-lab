@@ -2,7 +2,7 @@
   "name": "@skill-lab/cli",
   "version": "0.0.0",
   "private": true,
-  "description": "npx skill-lab lint | check (spec §5.2, §8.4).",
+  "description": "npx skill-lab lint | check (spec \u00a75.2, \u00a78.4).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -11,6 +11,8 @@
     "@skill-lab/lint-core": "0.0.0",
     "@skill-lab/safety": "0.0.0",
     "@skill-lab/fixes": "0.0.0",
-    "@skill-lab/planner": "0.0.0"
+    "@skill-lab/planner": "0.0.0",
+    "@skill-lab/review": "0.0.0",
+    "@skill-lab/runner": "0.0.0"
   }
 }

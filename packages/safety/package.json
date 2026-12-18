@@ -2,9 +2,12 @@
   "name": "@skill-lab/safety",
   "version": "0.0.0",
   "private": true,
-  "description": "G0 safety screen (spec \u00a78.2).",
+  "description": "G0 safety screen (spec §8.2).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/lint-core": "0.0.0"
   }
 }

@@ -76,6 +76,14 @@ function aboutUserProject(lineText: string, token: string): boolean {
   return /\b(?:your|the user'?s|their)(?:\s+own)?(?:\s+project'?s?)?\s*$/i.test(before);
 }
 
+/** "Build `out/story.html`", "save it as `report.md`": a file the skill tells Claude to create, not one it relies on. */
+export function isOutput(lineText: string, token: string): boolean {
+  const before = lineText.slice(0, Math.max(0, lineText.indexOf(token)));
+  return /\b(?:build|create|write|save|generate|produce|output|export|make|add|scaffold)s?\b(?:\s+(?:it|this|them|the\s+\w+|a\s+(?:new\s+)?\w+))?(?:\s+(?:as|to|into|in|at))?\s*$/i.test(
+    before,
+  );
+}
+
 function resolvePath(skill: Skill, repo: RepoContext, fromFile: string, target: string): string | undefined {
   const fromDir = posix.dirname(`${skill.dir}/${fromFile}`);
   const candidates =
@@ -237,7 +245,7 @@ export function resolveRefs(skill: Skill, repo: RepoContext): Ref[] {
           !GLOB_OR_PLACEHOLDER.test(raw) &&
           (KNOWN_EXT.test(raw) || /^\.\.?\//.test(raw) || /^[\w.-]+(?:\/[\w.-]+)*\/$/.test(raw)) &&
           /^[\w./@-]+$/.test(raw);
-        if (!isPath) continue;
+        if (!isPath || isOutput(text, m[0])) continue;
         if (aboutUserProject(text, m[0])) {
           add({ kind: 'path', raw, status: 'unverifiable', note: "About the reader's own project." });
           continue;

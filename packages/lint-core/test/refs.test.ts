@@ -95,6 +95,11 @@ describe('refs/missing-path', () => {
     expect(refRules(body, ctx)).toEqual([]);
   });
 
+  it('skips files the skill tells Claude to create', () => {
+    const body = '\nBuild `unslop-story/story.html`. Save the plan as `docs/plan.md`; write a new file `out/a.md`.\n';
+    expect(refRules(body, ctx)).toEqual([]);
+  });
+
   it('marks paths inside a submodule as unverifiable', () => {
     expect(refRules('\nSee `vendor/lib/x.md`.\n', { ...ctx, submodules: ['vendor/lib'] })).toEqual([
       ['refs/unverifiable', 'vendor/lib/x.md', undefined],

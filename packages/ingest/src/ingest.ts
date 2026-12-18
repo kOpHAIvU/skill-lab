@@ -60,7 +60,7 @@ const ourRun = (signerRepo: string) => (r: ApiRun) =>
 
 const key = (id: number, attempt: number) => `${id}#${attempt}`;
 
-function toScore(s: TriggerScore): PoolScore {
+export function toScore(s: TriggerScore): PoolScore {
   return {
     status: s.status,
     recall: s.recall,
@@ -71,6 +71,16 @@ function toScore(s: TriggerScore): PoolScore {
     tn: s.tn,
     thresholds: s.thresholds,
     flaky: s.prompts.filter((p) => p.flaky).map((p) => p.id),
+    prompts: s.prompts.map((p) => ({
+      id: p.id,
+      text: p.text,
+      should: p.should,
+      runs: p.runs,
+      fired: p.fired,
+      excluded: p.excluded,
+      outcome: p.outcome,
+      ...(p.instead ? { instead: p.instead } : {}),
+    })),
   };
 }
 

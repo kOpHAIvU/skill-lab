@@ -5,6 +5,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@vulh/dsys';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -12,9 +16,10 @@ import { notFound } from 'next/navigation';
 import { CopyField } from '@/components/copy-field';
 import { PatchDownload } from '@/components/patch-download';
 import { FindingsTable, FixList, GateCards, Versions } from '@/components/report-sections';
+import { TriggerSection } from '@/components/trigger-section';
 import { VerdictBadge } from '@/components/verdict-badge';
 import { getDictionary, isLocale, locales } from '@/i18n/dictionaries';
-import { loadAllRecords, loadIndex, loadRecord, versionsOf } from '@/lib/registry';
+import { loadAllRecords, loadIndex, loadPools, loadRecord, versionsOf } from '@/lib/registry';
 import { badgePath, githubTree, reportPath, siteUrl } from '@/lib/site';
 
 type Params = Promise<{ lang: string; hash: string }>;
@@ -46,6 +51,7 @@ export default async function ReportPage({ params }: { params: Params }) {
   const report = `${siteUrl}${reportPath('en', record.hash)}`;
   const snippet = `[![Skill Lab: ${record.verdict}](${badge})](${report})`;
   const mechanical = record.fixes.filter((f) => f.confidence === 'mechanical').length;
+  const pools = loadPools(record.hash);
 
   return (
     <>
@@ -99,23 +105,34 @@ export default async function ReportPage({ params }: { params: Params }) {
         <CopyField value={snippet} label={t.report.badge} copyLabel={t.report.copy} copiedLabel={t.report.copied} />
       </section>
 
-      <GateCards record={record} t={t} />
+      <GateCards record={record} pools={pools} t={t} />
 
-      <FixList
-        record={record}
-        at={at}
-        t={t}
-        actions={
-          record.patch && mechanical ? (
-            <div className="flex flex-col items-end gap-1">
-              <PatchDownload patch={record.patch} name={record.name} label={t.report.downloadPatch(mechanical)} />
-              <p className="max-w-xs text-right text-xs text-muted-foreground">{t.report.patchHelp}</p>
-            </div>
-          ) : undefined
-        }
-      />
+      <Tabs defaultValue="overview" className="gap-6">
+        <TabsList>
+          <TabsTrigger value="overview">{t.report.tabs.overview}</TabsTrigger>
+          <TabsTrigger value="trigger">{t.report.tabs.trigger}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" forceMount className="flex flex-col gap-8 data-[state=inactive]:hidden">
+          <FixList
+            record={record}
+            at={at}
+            t={t}
+            actions={
+              record.patch && mechanical ? (
+                <div className="flex flex-col items-end gap-1">
+                  <PatchDownload patch={record.patch} name={record.name} label={t.report.downloadPatch(mechanical)} />
+                  <p className="max-w-xs text-right text-xs text-muted-foreground">{t.report.patchHelp}</p>
+                </div>
+              ) : undefined
+            }
+          />
 
-      <FindingsTable record={record} at={at} t={t} />
+          <FindingsTable record={record} at={at} t={t} />
+        </TabsContent>
+        <TabsContent value="trigger" forceMount className="data-[state=inactive]:hidden">
+          <TriggerSection pools={pools} at={at} t={t} />
+        </TabsContent>
+      </Tabs>
       <Versions record={record} versions={versionsOf(record, loadAllRecords())} lang={lang} t={t} />
     </>
   );

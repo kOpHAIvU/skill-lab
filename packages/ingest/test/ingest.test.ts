@@ -168,6 +168,9 @@ describe('ingest', () => {
     const pool = await readPool(root, HASH, 'model-ref', 'write-spec@1');
     expect(pool?.runs).toHaveLength(90);
     expect(pool?.score).toMatchObject({ status: 'pass', tp: 13, fn: 2, fp: 0, tn: 15 });
+    expect(pool?.score.prompts).toHaveLength(30);
+    expect(pool?.score.prompts?.filter((p) => p.outcome === 'miss')).toHaveLength(2);
+    expect(pool?.score.prompts?.[0]).toMatchObject({ text: expect.any(String), runs: 3 });
     expect(pool?.fixes.map((f) => [f.rule, f.source])).toEqual([
       ['review/unclear', 'L1'],
       ['trigger/misses', 'L3'],

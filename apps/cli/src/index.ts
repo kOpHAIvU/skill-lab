@@ -23,6 +23,7 @@ import { currentTestSets, TEST_SETS_DIR } from '@skill-lab/test-sets';
 import { fileURLToPath } from 'node:url';
 import { failed, toGithub, toJson, toSarif, toText } from './report.js';
 import { runBenchCommand } from './bench.js';
+import { runImportEvals } from './import-evals.js';
 import { runQualify } from './qualify.js';
 import type { Report, SkillReport } from './report.js';
 
@@ -38,6 +39,8 @@ Commands:
   qualify [--dry-run]      Run what .skill-lab.yml asks for, as qualify.yml does; see skill-lab qualify --help
   bench <skill> --case <file> --model <model>
                            Run one L4 benchmark case; see skill-lab bench --help
+  import-evals <eval-dir> [--out <cases-dir>]
+                           Turn \`claude plugin eval\` cases into L4 cases; see skill-lab import-evals --help
   check <path> --level 1-4 --dry-run
                            Print the plan for Claude checks (runs, tokens, estimated cost); spends nothing
 
@@ -70,6 +73,7 @@ export async function run(args: string[], cwd = process.cwd()): Promise<RunResul
   if (!command || command === '--help' || command === '-h') return { code: 0, out: usage };
   if (command === 'qualify') return runQualify(rest, cwd);
   if (command === 'bench') return runBenchCommand(rest, cwd);
+  if (command === 'import-evals') return runImportEvals(rest, cwd);
   if (command !== 'lint' && command !== 'check') return usageError(`Unknown command: ${command}`);
 
   let parsed;

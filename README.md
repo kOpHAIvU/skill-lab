@@ -166,5 +166,11 @@ time; it fails when any case gets significantly worse or the 90 % interval of th
 is Inconclusive, with an estimate of how many more runs per arm would settle it. The result is stored as
 `bench_score` in the skill's results file.
 
+If a skill already has a `claude plugin eval` suite, `skill-lab import-evals <eval-dir> --out
+test-sets/<category>/v<n>/cases` turns its cases into L4 cases. Prompts, runs, timeouts, regex graders on the final
+message or a workspace file, `file_exists` and `llm` graders carry over; tool, baseline and count graders, weights,
+scaffold scripts and resumed transcripts do not, and each file starts with a comment listing what was left out.
+Without `--out` it only lists what it would import.
+
 `--sandbox docker` runs each run in a fresh container from `docker/bench.Dockerfile`, as your uid with all capabilities
 dropped, on an internal network whose only way out is an egress proxy allowing the model API and package registries.

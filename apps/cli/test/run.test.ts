@@ -357,3 +357,32 @@ describe('bench', () => {
     );
   });
 });
+
+describe('skill-lab import-evals', () => {
+  const EVALS = new URL('../../../fixtures/plugin-eval/evals', import.meta.url).pathname;
+
+  it('lists what it would import without --out, and writes files with it', async () => {
+    const dry = await run(['import-evals', EVALS]);
+    expect(dry.code).toBe(0);
+    expect(dry.out).toContain('imported commit-message: 2 checks');
+    expect(dry.out).toContain('not imported judge-only');
+    expect(dry.out).toContain('Nothing written');
+
+    const out = await mkdtemp(join(tmpdir(), 'cases-'));
+    const wrote = await run(['import-evals', EVALS, '--out', out]);
+    expect(wrote.out).toContain('→ spec-file.yaml');
+    expect(await readFile(join(out, 'commit-message.yaml'), 'utf8')).toContain('target: output');
+    const again = await run(['import-evals', EVALS, '--out', out]);
+    expect(again.out).toContain('skipped: spec-file.yaml exists');
+  });
+
+  it('fails on a folder with no cases and on bad usage', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'none-'));
+    expect(await run(['import-evals', empty])).toMatchObject({
+      code: 1,
+      out: expect.stringContaining('No eval cases found'),
+    });
+    expect((await run(['import-evals'])).code).toBe(2);
+    expect((await run(['import-evals', join(empty, 'missing')])).code).toBe(2);
+  });
+});

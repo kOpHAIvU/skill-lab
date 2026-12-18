@@ -46,9 +46,33 @@ export interface Skill {
   hash: string;
 }
 
+/** A skill already in the catalog, for the duplicate rules. */
+export interface KnownSkill {
+  /** `owner/repo/path`, as the report links it. */
+  id: string;
+  hash: string;
+  description: string;
+  /** ISO date first seen; the earliest copy is the one a duplicate links to. */
+  firstSeen?: string;
+}
+
 export interface RepoContext {
   /** True when the repo root has a LICENSE file (any extension). */
   hasLicense?: boolean;
+  /** Every file in the repo, relative to its root with forward slashes. Without it, reference rules are skipped. */
+  files?: ReadonlySet<string>;
+  /** Scripts across every package.json; undefined when the repo has none. */
+  npmScripts?: ReadonlySet<string>;
+  /** Dependencies of every kind across every package.json; undefined when the repo has none. */
+  dependencies?: ReadonlySet<string>;
+  /** Targets in the root Makefile; undefined when there is none. */
+  makeTargets?: ReadonlySet<string>;
+  /** Names (folder names) of every skill in the repo or plugin. */
+  skills?: readonly string[];
+  /** Submodule paths from .gitmodules; references into them are unverifiable. */
+  submodules?: readonly string[];
+  /** Skills already in the catalog: the competition set for `dup/*`. */
+  known?: readonly KnownSkill[];
 }
 
 export interface Rule {

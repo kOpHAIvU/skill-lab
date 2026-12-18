@@ -3,7 +3,8 @@ import type { Rule, Skill } from '../types.js';
 
 /**
  * Frontmatter keys Claude Code reads for skills. Any other key is ignored silently.
- * Checked against the Claude Code skills docs on 2026-12-18; `skill-lab` is our own opt-out key (spec §13).
+ * Written from the Claude Code skills docs as of 2026-12; not yet re-checked against them, so confirm before G1 depends
+ * on it. `skill-lab` is our own opt-out key (spec §13).
  */
 export const KNOWN_KEYS = [
   'name',

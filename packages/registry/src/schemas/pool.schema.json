@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/pool.schema.json",
+  "title": "registry/results/<hash>/<model>/<test-set@version>.json",
+  "description": "Every valid trigger run for one skill version, model and test set, pooled across signed runs, with the score ingest computed from them (spec §9.3, §10.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "hash",
+    "skill",
+    "path",
+    "model",
+    "test_set",
+    "runs",
+    "quick",
+    "score",
+    "fixes",
+    "updated_at"
+  ],
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "run_id",
+        "attempt",
+        "prompt",
+        "status"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "infra"
+          ]
+        },
+        "choice": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "skill",
+                "action",
+                "none"
+              ]
+            },
+            "skill": {
+              "type": "string"
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "recall",
+        "precision",
+        "tp",
+        "fn",
+        "fp",
+        "tn",
+        "thresholds",
+        "flaky"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete",
+            "advice"
+          ]
+        },
+        "recall": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "precision": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tp": {
+          "type": "integer"
+        },
+        "fn": {
+          "type": "integer"
+        },
+        "fp": {
+          "type": "integer"
+        },
+        "tn": {
+          "type": "integer"
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recall",
+            "precision"
+          ],
+          "properties": {
+            "recall": {
+              "type": "number"
+            },
+            "precision": {
+              "type": "number"
+            }
+          }
+        },
+        "flaky": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "skill": {
+      "description": "Folder name, as Claude's Skill call names it.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Skill folder in the first repo it was ingested from.",
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "test_set": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+@[1-9][0-9]*$"
+    },
+    "runs": {
+      "description": "L3 runs; they decide G2.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    },
+    "quick": {
+      "description": "L2 quick-check runs: advice only.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    },
+    "score": {
+      "$ref": "#/$defs/score"
+    },
+    "quick_score": {
+      "$ref": "#/$defs/score"
+    },
+    "fixes": {
+      "description": "Trigger fixes from the pooled score, and the newest L1 review's fixes.",
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/kOpHAIvU/skill-lab/registry/skill.schema.json#/$defs/fix"
+      }
+    },
+    "deleted_runs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "disputed": {
+      "type": "boolean"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

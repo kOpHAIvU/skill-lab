@@ -27,4 +27,6 @@ export interface Operator {
   };
   /** Shared baselines are reused when a case has this many runs, recorded within this many days (spec §10.3). */
   baseline: { min_runs: number; max_age_days: number };
+  /** Commits of qualify.yml whose signed results ingest accepts (spec §10.4). Empty: nothing is ingested yet. */
+  accepted_workflows?: string[];
 }

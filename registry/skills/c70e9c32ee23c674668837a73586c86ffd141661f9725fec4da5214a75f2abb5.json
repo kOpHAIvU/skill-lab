@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hash": "c70e9c32ee23c674668837a73586c86ffd141661f9725fec4da5214a75f2abb5",
+  "name": "grammar-checker-vi",
+  "description": "Kiểm tra chính tả, dấu câu, khoảng trắng, cấu trúc câu, tham chiếu đại từ và kết hợp từ trong văn bản tiếng Việt. Dùng khi người dùng yêu cầu soát lỗi hoặc proofread; không dùng để áp một phong cách, đổi nội dung, sửa code/URL/identifier, hay coi lựa chọn register và phương ngữ là lỗi ngữ pháp.",
+  "license": "MIT",
+  "size": {
+    "lines": 60,
+    "tokens": 742,
+    "files": 6
+  },
+  "locations": [
+    {
+      "owner": "longhang2004",
+      "repo": "vietnamese-humanizer",
+      "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
+      "path": "skills/grammar-checker-vi",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "findings": [],
+  "fixes": [],
+  "verdict": "Validated",
+  "checked_at": "2026-12-18T14:09:14.829Z"
+}

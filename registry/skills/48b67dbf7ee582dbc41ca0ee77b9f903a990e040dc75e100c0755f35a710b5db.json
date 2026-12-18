@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "hash": "48b67dbf7ee582dbc41ca0ee77b9f903a990e040dc75e100c0755f35a710b5db",
+  "name": "humanizer-vi",
+  "description": "Biên tập tiếng Việt sáo, máy móc, đều nhịp hoặc lệch giọng để tự nhiên, rõ và hợp độc giả. Dùng khi chỉnh văn phong, bảo toàn giọng tác giả, hoặc biên tập chat và kịch bản nói theo yêu cầu. Không dùng để suy đoán tác giả, lách detector hay chỉ soát lỗi ngữ pháp.",
+  "license": "MIT",
+  "size": {
+    "lines": 66,
+    "tokens": 1966,
+    "files": 21
+  },
+  "locations": [
+    {
+      "owner": "longhang2004",
+      "repo": "vietnamese-humanizer",
+      "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
+      "path": "skills/humanizer-vi",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": false,
+    "errors": 1,
+    "warnings": 0,
+    "infos": 0
+  },
+  "findings": [
+    {
+      "rule": "refs/missing-script",
+      "severity": "error",
+      "message": "`python app.py`: No file app.py. Did you mean `scripts/dev.py`?",
+      "location": {
+        "file": "skills/humanizer-vi/references/formulaic-prose.md",
+        "line": 48
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "rule": "refs/missing-script",
+      "problem": "`python app.py`: No file app.py. Did you mean `scripts/dev.py`?",
+      "where": {
+        "file": "skills/humanizer-vi/references/formulaic-prose.md",
+        "line": 48
+      },
+      "evidence": "Lint: skills/humanizer-vi/references/formulaic-prose.md:48",
+      "impact": "Blocks G1",
+      "suggestion": "Use the existing script or target `scripts/dev.py`.",
+      "confidence": "likely",
+      "source": "L0"
+    }
+  ],
+  "verdict": "Invalid",
+  "checked_at": "2026-12-18T14:09:14.829Z"
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hash": "03955c15d7b9f0fbf82674ef4c5bde8e69aaa2bce866fbc7e24d0c9e7cd66d14",
+  "name": "style-guide-vi",
+  "description": "Kiểm tra và áp dụng nhất quán style guide tiếng Việt cho xưng hô, thuật ngữ, viết hoa, số, ngày giờ, đơn vị, heading, bullet và code. Dùng khi chuẩn hóa một hoặc nhiều tài liệu; không dùng để thay thế grammar review, áp quy tắc mặc định lên style guide riêng, hay đổi tên sản phẩm và nội dung được trích nguyên văn.",
+  "license": "MIT",
+  "size": {
+    "lines": 62,
+    "tokens": 841,
+    "files": 8
+  },
+  "locations": [
+    {
+      "owner": "longhang2004",
+      "repo": "vietnamese-humanizer",
+      "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
+      "path": "skills/style-guide-vi",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "findings": [],
+  "fixes": [],
+  "verdict": "Validated",
+  "checked_at": "2026-12-18T14:09:14.829Z"
+}

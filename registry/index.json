@@ -1,5 +1,62 @@
 {
   "version": 1,
-  "generated_at": "2026-12-18T00:00:00.000Z",
-  "skills": []
+  "generated_at": "2026-12-18T14:09:14.829Z",
+  "skills": [
+    {
+      "hash": "c70e9c32ee23c674668837a73586c86ffd141661f9725fec4da5214a75f2abb5",
+      "name": "grammar-checker-vi",
+      "description": "Kiểm tra chính tả, dấu câu, khoảng trắng, cấu trúc câu, tham chiếu đại từ và kết hợp từ trong văn bản tiếng Việt. Dùng khi người dùng yêu cầu soát lỗi hoặc proofread; không dùng để áp một phong cách, đổi nội dung, sửa code/URL/identifier, hay coi lựa chọn register và phương ngữ là lỗi ngữ pháp.",
+      "license": "MIT",
+      "verdict": "Validated",
+      "repos": [
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "errors": 0,
+      "warnings": 0,
+      "fixes": 0,
+      "checked_at": "2026-12-18T14:09:14.829Z"
+    },
+    {
+      "hash": "48b67dbf7ee582dbc41ca0ee77b9f903a990e040dc75e100c0755f35a710b5db",
+      "name": "humanizer-vi",
+      "description": "Biên tập tiếng Việt sáo, máy móc, đều nhịp hoặc lệch giọng để tự nhiên, rõ và hợp độc giả. Dùng khi chỉnh văn phong, bảo toàn giọng tác giả, hoặc biên tập chat và kịch bản nói theo yêu cầu. Không dùng để suy đoán tác giả, lách detector hay chỉ soát lỗi ngữ pháp.",
+      "license": "MIT",
+      "verdict": "Invalid",
+      "repos": [
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "errors": 1,
+      "warnings": 0,
+      "fixes": 1,
+      "checked_at": "2026-12-18T14:09:14.829Z"
+    },
+    {
+      "hash": "03955c15d7b9f0fbf82674ef4c5bde8e69aaa2bce866fbc7e24d0c9e7cd66d14",
+      "name": "style-guide-vi",
+      "description": "Kiểm tra và áp dụng nhất quán style guide tiếng Việt cho xưng hô, thuật ngữ, viết hoa, số, ngày giờ, đơn vị, heading, bullet và code. Dùng khi chuẩn hóa một hoặc nhiều tài liệu; không dùng để thay thế grammar review, áp quy tắc mặc định lên style guide riêng, hay đổi tên sản phẩm và nội dung được t…",
+      "license": "MIT",
+      "verdict": "Validated",
+      "repos": [
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "errors": 0,
+      "warnings": 0,
+      "fixes": 0,
+      "checked_at": "2026-12-18T14:09:14.829Z"
+    },
+    {
+      "hash": "86b6204587793f099080ffcf1bd86b34c1ab78b67a7a7d3ef790a7c5875f9544",
+      "name": "translationese-cleaner-vi",
+      "description": "Làm sạch văn phong tiếng Việt dịch sát từ tiếng Anh, gồm trật tự câu, danh hóa, bị động, business cliché và cụm đúng ngữ pháp nhưng không tự nhiên. Dùng khi bản dịch hoặc bản nháp mang cấu trúc Anh-Việt; không dùng để thay đổi thuật ngữ chuẩn, đơn giản hóa văn bản pháp lý, hay tự dịch nội dung chưa…",
+      "license": "MIT",
+      "verdict": "Validated",
+      "repos": [
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "errors": 0,
+      "warnings": 0,
+      "fixes": 0,
+      "checked_at": "2026-12-18T14:09:14.829Z"
+    }
+  ]
 }

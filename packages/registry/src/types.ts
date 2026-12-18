@@ -195,9 +195,46 @@ export interface PoolFile {
   deleted_runs?: number;
   /** L4 runs of this skill version, both arms (spec §9.2). */
   bench_runs?: PooledBenchRun[];
+  /** G3 result from bench_runs plus the shared baselines (spec §9.2). */
+  bench_score?: PoolBenchScore;
   /** Two or more deleted runs: the result is shown as disputed until a maintainer reviews it. */
   disputed?: boolean;
   updated_at: string;
+}
+
+export interface PoolBenchArm {
+  passed: number;
+  runs: number;
+}
+
+export interface PoolBenchCase {
+  name: string;
+  with: PoolBenchArm;
+  without: PoolBenchArm;
+  /** "Without" runs taken from the shared baselines rather than this skill's own qualify runs. */
+  baseline_runs: number;
+  delta: number | null;
+  fisher_p: number | null;
+  worse: boolean;
+  /** The smallest early-stop point any qualify run reached for this case. */
+  stopped_at?: number;
+}
+
+export interface PoolBenchScore {
+  status: 'helps' | 'cheaper' | 'fail' | 'inconclusive' | 'incomplete';
+  reason: string;
+  with: PoolBenchArm;
+  without: PoolBenchArm;
+  delta: number | null;
+  delta_ci90: { low: number; high: number } | null;
+  p: number | null;
+  /** Mean cost and time with the skill / without. */
+  cost_ratio: number | null;
+  duration_ratio: number | null;
+  cases: PoolBenchCase[];
+  worse_cases: string[];
+  runs_needed?: number;
+  excluded: number;
 }
 
 export interface PooledBenchRun {

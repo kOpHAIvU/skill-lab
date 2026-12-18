@@ -159,5 +159,12 @@ all pass or all fail). The "without skill" arm is shared: ingest pools those run
 workflow version from the last 30 days runs only the "with skill" arm. Baseline runs more than 3 standard deviations
 from the pool in cost or time are held for review.
 
+Ingest scores G3 for each skill version from its own runs plus those shared baselines (spec §9.2): pass rate per case
+and arm with a 95 % interval, a Cochran–Mantel–Haenszel test across cases, and a one-sided Fisher test per case. It
+passes when the delta is at least +10 points with p < 0.1, or when results stay within ±5 points at 20 % lower cost or
+time; it fails when any case gets significantly worse or the 90 % interval of the delta stays below +10; otherwise it
+is Inconclusive, with an estimate of how many more runs per arm would settle it. The result is stored as
+`bench_score` in the skill's results file.
+
 `--sandbox docker` runs each run in a fresh container from `docker/bench.Dockerfile`, as your uid with all capabilities
 dropped, on an internal network whose only way out is an egress proxy allowing the model API and package registries.

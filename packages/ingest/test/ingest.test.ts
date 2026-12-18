@@ -436,8 +436,36 @@ describe('ingest L4', () => {
       'fork/skills',
     ]);
     expect(base?.runs.find((r) => r.held)?.held).toMatch(/cost_usd 5 is more than 3 SD/);
+    // G3: 6 "with" runs against the author's 3 "without" runs plus the 10 shared ones; the fork's held runs are out.
+    expect(pool?.bench_score).toMatchObject({
+      status: 'helps',
+      with: { passed: 6, runs: 6 },
+      without: { passed: 0, runs: 13 },
+      delta: 100,
+      cases: [{ name: 'rate-limit-spec', baseline_runs: 10, stopped_at: 3, worse: false }],
+    });
     expect(await checkRegistry(root)).toEqual([]);
     expect(ingestSummary(report)).toMatch(/6 "without skill" runs added to shared baselines; 3 held as outliers/);
+  });
+
+  it('fails a broken skill on G3 when it makes a case worse', async () => {
+    const root = await registry([{ owner: 'author', repo: 'skills' }]);
+    const broken = withBench('author/skills', 7, 0.05);
+    for (const c of broken.skills[0]!.benchmark!.cases) {
+      c.stopped_at = null;
+      c.runs = [0, 1, 2, 3, 4].flatMap(() => [benchRun('with', false, 0.05), benchRun('without', true, 0.05)]);
+    }
+    const { gh } = fakeGitHub({ runs: { 'author/skills': [apiRun(7)] }, artifacts: { 'author/skills#7': broken } });
+    await ingest({ registry: root, testSets: SETS, operator, github: gh, now: at('2026-12-18T11:00:00Z') });
+    const pool = await readPool(root, HASH, 'model-ref', 'write-spec@1');
+    expect(pool?.bench_score).toMatchObject({
+      status: 'fail',
+      delta: -100,
+      worse_cases: ['rate-limit-spec'],
+      with: { passed: 0, runs: 5 },
+      without: { passed: 5, runs: 5 },
+    });
+    expect(await checkRegistry(root)).toEqual([]);
   });
 
   it('judges outliers only once the pool has 10 usable runs', () => {

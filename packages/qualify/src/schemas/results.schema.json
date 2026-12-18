@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/results.schema.json",
+  "title": "results.json written and signed by qualify.yml (spec §10.2 step 8)",
+  "description": "Raw results only: ingest computes scores, fixes and verdicts itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "workflow", "source", "created_at", "level", "budget", "spend", "budget_reached", "skills"],
+  "$defs": {
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"],
+      "properties": {
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "cache_read_input_tokens": { "type": "integer", "minimum": 0 },
+        "cache_creation_input_tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "choice": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skill"],
+          "properties": { "kind": { "const": "skill" }, "skill": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "tool"],
+          "properties": { "kind": { "const": "action" }, "tool": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "const": "none" } }
+        }
+      ]
+    },
+    "triggerRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "status", "usage", "cost_usd", "stopped_early", "duration_ms"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "status": { "enum": ["ok", "infra"] },
+        "choice": { "$ref": "#/$defs/choice" },
+        "error": { "type": "string", "maxLength": 400 },
+        "model_served": { "type": "string" },
+        "usage": { "$ref": "#/$defs/usage" },
+        "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+        "stopped_early": { "type": "boolean" },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "triggerStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test_set", "model", "planned_runs", "runs"],
+      "properties": {
+        "test_set": { "type": "string", "pattern": "^[a-z0-9-]+@[1-9][0-9]*$" },
+        "model": { "type": "string" },
+        "competition": { "type": "array", "items": { "type": "string" } },
+        "planned_runs": { "type": "integer", "minimum": 0 },
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/triggerRun" } }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "problem", "where", "evidence", "impact", "suggestion", "confidence", "source"],
+      "properties": {
+        "rule": { "type": "string" },
+        "problem": { "type": "string" },
+        "where": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": { "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } }
+        },
+        "evidence": { "type": "string" },
+        "impact": { "type": "string" },
+        "suggestion": { "type": "string" },
+        "confidence": { "enum": ["mechanical", "likely", "idea"] },
+        "source": { "const": "L1" }
+      }
+    }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "workflow": {
+      "description": "The Skill Lab code that produced the file; ingest accepts only commits it trusts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "sha"],
+      "properties": {
+        "repo": { "type": "string" },
+        "sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "run_id", "run_attempt"],
+      "properties": {
+        "repo": { "type": ["string", "null"] },
+        "commit": { "type": ["string", "null"] },
+        "run_id": { "type": ["string", "null"] },
+        "run_attempt": { "type": ["string", "null"] }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "level": { "type": "integer", "minimum": 0, "maximum": 4 },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_runs", "max_cost_usd"],
+      "properties": {
+        "max_runs": { "type": "integer", "minimum": 1 },
+        "max_cost_usd": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "spend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runs", "cost_usd"],
+      "properties": {
+        "runs": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "budget_reached": { "type": "boolean" },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "hash", "g0", "g1", "refused"],
+        "properties": {
+          "path": { "type": "string" },
+          "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "category": { "type": "string" },
+          "g0": { "enum": ["pass", "review", "unsafe"] },
+          "g1": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["passed", "errors", "warnings"],
+            "properties": {
+              "passed": { "type": "boolean" },
+              "errors": { "type": "integer", "minimum": 0 },
+              "warnings": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "reason"],
+              "properties": {
+                "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+                "reason": { "type": "string" }
+              }
+            }
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["model", "status", "usage", "cost_usd"],
+            "properties": {
+              "model": { "type": "string" },
+              "status": { "enum": ["done", "failed"] },
+              "error": { "type": "string", "maxLength": 2000 },
+              "dropped": { "type": "integer", "minimum": 0 },
+              "fixes": { "type": "array", "items": { "$ref": "#/$defs/fix" } },
+              "usage": { "$ref": "#/$defs/usage" },
+              "cost_usd": { "type": ["number", "null"], "minimum": 0 }
+            }
+          },
+          "quick_trigger": { "$ref": "#/$defs/triggerStep" },
+          "trigger": { "$ref": "#/$defs/triggerStep" }
+        }
+      }
+    }
+  }
+}

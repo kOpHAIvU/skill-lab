@@ -1,0 +1,21 @@
+{
+  "name": "@skill-lab/qualify",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What qualify.yml runs in an author's Actions: refuse, plan, L1-L3, results.json, job summary (spec §10.2).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@skill-lab/fixes": "0.0.0",
+    "@skill-lab/lint-core": "0.0.0",
+    "@skill-lab/planner": "0.0.0",
+    "@skill-lab/review": "0.0.0",
+    "@skill-lab/runner": "0.0.0",
+    "@skill-lab/safety": "0.0.0",
+    "@skill-lab/scoring": "0.0.0",
+    "@skill-lab/test-sets": "0.0.0",
+    "ajv": "^8.20.0"
+  }
+}

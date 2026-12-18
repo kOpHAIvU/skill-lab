@@ -22,6 +22,7 @@ import { prepareWorkspace } from '@skill-lab/runner';
 import { currentTestSets, TEST_SETS_DIR } from '@skill-lab/test-sets';
 import { fileURLToPath } from 'node:url';
 import { failed, toGithub, toJson, toSarif, toText } from './report.js';
+import { runQualify } from './qualify.js';
 import type { Report, SkillReport } from './report.js';
 
 export type { Report, SkillReport } from './report.js';
@@ -33,6 +34,7 @@ Commands:
   check <path> --level 0   G0 safety screen and G1 lint
   check <path> --level 1 --model <model>
                            Also runs the L1 review: one Claude call per skill, with your own claude login or key
+  qualify [--dry-run]      Run what .skill-lab.yml asks for, as qualify.yml does; see skill-lab qualify --help
   check <path> --level 1-4 --dry-run
                            Print the plan for Claude checks (runs, tokens, estimated cost); spends nothing
 
@@ -63,6 +65,7 @@ const usageError = (message: string): RunResult => ({ code: 2, out: `${message}\
 export async function run(args: string[], cwd = process.cwd()): Promise<RunResult> {
   const [command, ...rest] = args;
   if (!command || command === '--help' || command === '-h') return { code: 0, out: usage };
+  if (command === 'qualify') return runQualify(rest, cwd);
   if (command !== 'lint' && command !== 'check') return usageError(`Unknown command: ${command}`);
 
   let parsed;

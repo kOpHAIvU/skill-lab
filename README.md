@@ -96,3 +96,34 @@ Inputs: `path`, `fail-on`, `sarif-file` (also write SARIF, e.g. for `github/code
 `security-events: write` and code scanning on the repo) and `fix-patch` (also write the mechanical fixes as a patch).
 Output: `result`, `pass` or `fail`. The action installs this repo's dependencies on each run (about a minute) until the
 CLI is published to npm. `.github/workflows/action.yml` tests it on `fixtures/action/`.
+
+## Claude checks in your own Actions (L1–L3)
+
+Add `.skill-lab.yml` to your repo and call the reusable workflow, pinned to a commit (spec §10.1):
+
+```yaml
+# .github/workflows/skill-lab.yml
+name: Skill Lab
+on: workflow_dispatch
+jobs:
+  qualify:
+    uses: kOpHAIvU/skill-lab/.github/workflows/qualify.yml@<pinned sha>
+    with:
+      config: .skill-lab.yml
+      dry_run: true # print the plan and its cost estimate first; set to false to run
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+```
+
+It runs L0 on every listed skill, refuses L1–L4 for Unsafe skills and L3–L4 for Invalid ones, plans the calls, runs
+them within your budget, and writes the plan, spend, scores and fix list to the job summary. The raw results are
+uploaded as `results.json` and signed with `actions/attest-build-provenance`; the signature names this workflow at the
+commit you pinned. Skill Lab's code is checked out at exactly that commit (read from the job's OIDC token), and nothing
+from your repo runs: skills are read as files and copied into throwaway workspaces for each Claude run.
+
+`npm run skill-lab -- qualify --root path/to/repo [--dry-run]` runs the same thing locally with your own credentials.
+Until the reference model is chosen (spec §19), plans skip L1 and L3, and L2 runs only with a model the operator allows.

@@ -1,0 +1,32 @@
+name: Submit a skill
+description: Add a public Claude skill, plugin or repo of skills to the Skill Lab registry.
+title: '[Submit] '
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skill Lab reads the skill's files and runs the free static checks (safety and lint). Nothing from the skill is run.
+        The report lists what to fix. Claude checks (levels 1–4) run later in your own repo's Actions, with your key.
+  - type: input
+    id: url
+    attributes:
+      label: Skill URL
+      description: One GitHub URL, either a repo or one folder in it.
+      placeholder: https://github.com/owner/repo/tree/main/.claude/skills/write-spec
+    validations:
+      required: true
+  - type: checkboxes
+    id: benchmark
+    attributes:
+      label: Benchmark
+      description: You can change this later in a pull request to registry/sources.yaml.
+      options:
+        - label: I plan to run Claude checks from this repo's Actions, and want their results ingested.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Publishing
+      options:
+        - label: I understand the report, its findings and fixes are public.
+          required: true

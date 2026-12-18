@@ -1,2 +1,7 @@
 version: 1
-sources: []
+sources:
+  - owner: longhang2004
+    repo: vietnamese-humanizer
+    added: 2026-12-18
+    issue: 31
+    opted_in_benchmark: true

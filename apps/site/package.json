@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && tsx scripts/badges.ts",
     "typecheck": "tsc --noEmit",
     "rules:data": "tsx scripts/rules-data.ts"
   },

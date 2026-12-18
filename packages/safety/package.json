@@ -1,0 +1,10 @@
+{
+  "name": "@skill-lab/safety",
+  "version": "0.0.0",
+  "private": true,
+  "description": "G0 safety screen (spec \u00a78.2).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

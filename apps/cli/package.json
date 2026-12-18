@@ -1,0 +1,10 @@
+{
+  "name": "@skill-lab/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "npx skill-lab lint | check (spec \u00a75.2, \u00a78.4).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

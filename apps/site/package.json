@@ -2,7 +2,7 @@
   "name": "@skill-lab/site",
   "version": "0.0.0",
   "private": true,
-  "description": "Public site: catalog, skill reports, submit, standard, compare (spec \u00a713). Static export.",
+  "description": "Public site: catalog, skill reports, submit, standard, compare (spec §13). Static export.",
   "type": "module",
   "scripts": {
     "dev": "next dev",
@@ -16,9 +16,11 @@
     "@vulh/dsys": "file:../../vendor/vulh-dsys-0.6.0.tgz",
     "next": "^16.5.3",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@skill-lab/registry": "0.0.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

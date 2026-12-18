@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "hash": "b1fc4ad13f79026183fbb2bb2760ca08728d7bfb57e2dd3b543b68cb82ccdb66",
+  "name": "write-spec",
+  "description": "Write a feature spec from a rough idea.",
+  "license": "MIT",
+  "size": {
+    "lines": 14,
+    "tokens": 87,
+    "files": 1
+  },
+  "locations": [
+    {
+      "owner": "acme",
+      "repo": "demo-skills",
+      "sha": "ee7e03d784f850d619de5dd3a0306b3791e1cbf6",
+      "path": ".claude/skills/write-spec",
+      "first_seen": "2026-12-18",
+      "last_seen": "2026-12-18"
+    }
+  ],
+  "g0": {
+    "status": "pass"
+  },
+  "g1": {
+    "passed": false,
+    "errors": 2,
+    "warnings": 4,
+    "infos": 0
+  },
+  "findings": [
+    {
+      "rule": "refs/broken-link",
+      "severity": "error",
+      "message": "Link `../../CONNECTORS.md` goes to a file that does not exist.",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 9
+      }
+    },
+    {
+      "rule": "refs/missing-script",
+      "severity": "error",
+      "message": "`npm run spec:lint`: No npm script \"spec:lint\".",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 12
+      }
+    },
+    {
+      "rule": "frontmatter/unknown-key",
+      "severity": "warning",
+      "message": "Key `descripton` is not one Claude Code reads, so it is ignored. Did you mean `description`?",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 3
+      }
+    },
+    {
+      "rule": "description/no-when",
+      "severity": "warning",
+      "message": "Description says what the skill does, not when to use it.",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 4
+      }
+    },
+    {
+      "rule": "description/too-short",
+      "severity": "warning",
+      "message": "Description is 39 characters; under 60 rarely tells Claude when to pick the skill.",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 4
+      }
+    },
+    {
+      "rule": "refs/missing-skill",
+      "severity": "warning",
+      "message": "`jpa-patterns`: No skill \"jpa-patterns\" in this repo.",
+      "location": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 13
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "rule": "refs/broken-link",
+      "problem": "Link `../../CONNECTORS.md` goes to a file that does not exist.",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 9
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:9",
+      "impact": "Blocks G1",
+      "suggestion": "Remove the link, or add the file it points to.",
+      "confidence": "idea",
+      "source": "L0"
+    },
+    {
+      "rule": "refs/missing-script",
+      "problem": "`npm run spec:lint`: No npm script \"spec:lint\".",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 12
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:12",
+      "impact": "Blocks G1",
+      "suggestion": "Remove the step, or add the script.",
+      "confidence": "idea",
+      "source": "L0"
+    },
+    {
+      "rule": "frontmatter/unknown-key",
+      "problem": "Key `descripton` is not one Claude Code reads, so it is ignored. Did you mean `description`?",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 3
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:3",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Rename `descripton` to `description`.",
+      "confidence": "mechanical",
+      "source": "L0"
+    },
+    {
+      "rule": "description/no-when",
+      "problem": "Description says what the skill does, not when to use it.",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 4
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:4",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Add a sentence such as \"Use when the user asks to …\", in the user’s own words.",
+      "confidence": "likely",
+      "source": "L0"
+    },
+    {
+      "rule": "description/too-short",
+      "problem": "Description is 39 characters; under 60 rarely tells Claude when to pick the skill.",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 4
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:4",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Add \"Use when …\" with two or three phrasings a user would type.",
+      "confidence": "likely",
+      "source": "L0"
+    },
+    {
+      "rule": "refs/missing-skill",
+      "problem": "`jpa-patterns`: No skill \"jpa-patterns\" in this repo.",
+      "where": {
+        "file": ".claude/skills/write-spec/SKILL.md",
+        "line": 13
+      },
+      "evidence": "Lint: .claude/skills/write-spec/SKILL.md:13",
+      "impact": "Costs 1 of the 5 warnings G1 allows",
+      "suggestion": "Remove the reference, or say that the skill is external and where to get it.",
+      "confidence": "idea",
+      "source": "L0"
+    }
+  ],
+  "patch": "diff --git a/.claude/skills/write-spec/SKILL.md b/.claude/skills/write-spec/SKILL.md\n--- a/.claude/skills/write-spec/SKILL.md\n+++ b/.claude/skills/write-spec/SKILL.md\n@@ -1,6 +1,6 @@\n ---\n name: write-spec\n-descripton: Turn ideas into specs.\n+description: Turn ideas into specs.\n description: Write a feature spec from a rough idea.\n license: MIT\n ---\n",
+  "verdict": "Invalid",
+  "checked_at": "2026-12-18T09:00:00.000Z"
+}

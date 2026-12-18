@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/kOpHAIvU/skill-lab/registry/pool.schema.json",
   "title": "registry/results/<hash>/<model>/<test-set@version>.json",
-  "description": "Every valid trigger run for one skill version, model and test set, pooled across signed runs, with the score ingest computed from them (spec §9.3, §10.4).",
+  "description": "Every valid trigger run for one skill version, model and test set, pooled across signed runs, with the score ingest computed from them (spec \u00a79.3, \u00a710.4).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -148,6 +148,58 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "prompts": {
+          "type": "array",
+          "description": "Per-prompt results, in test-set order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text",
+              "should",
+              "runs",
+              "fired",
+              "excluded",
+              "outcome"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "should": {
+                "type": "boolean"
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fired": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "excluded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outcome": {
+                "enum": [
+                  "hit",
+                  "miss",
+                  "stolen",
+                  "correct",
+                  "incomplete"
+                ]
+              },
+              "instead": {
+                "type": "string"
+              }
+            }
           }
         }
       }

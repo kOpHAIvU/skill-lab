@@ -158,6 +158,22 @@ export interface PoolScore {
   thresholds: { recall: number; precision: number };
   /** Prompt ids that fired on some runs only. */
   flaky: string[];
+  /** Per-prompt results, in test-set order. */
+  prompts?: PoolPrompt[];
+}
+export interface PoolPrompt {
+  id: string;
+  text: string;
+  /** Should load the skill (true) or is a near miss (false). */
+  should: boolean;
+  /** Scored runs, and runs where the skill fired. */
+  runs: number;
+  fired: number;
+  /** Runs left out (infrastructure failures). */
+  excluded: number;
+  outcome: 'hit' | 'miss' | 'stolen' | 'correct' | 'incomplete';
+  /** The competing skill chosen most often instead, if any. */
+  instead?: string;
 }
 
 /** Pooled trigger results for one skill version, model and test set (registry/results/<hash>/<model>/<set>.json). */

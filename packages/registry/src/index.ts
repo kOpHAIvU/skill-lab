@@ -2,6 +2,8 @@
 export * from './files.js';
 export * from './record.js';
 export * from './submit.js';
+export * from './urls.js';
+export * from './validate.js';
 export { check, schemas } from './schema.js';
 export type { CheckResult, SchemaName } from './schema.js';
 export type * from './types.js';

@@ -57,6 +57,11 @@ export function suggest(skill: Skill, f: Finding): Draft {
       const edits = sameName ? replaceOnce(skill, f, `\`${target}\``, `\`${to}\``) : undefined;
       return edit(edits, `Replace with \`${to}\`.`);
     }
+    case 'refs/dead-url':
+      return {
+        suggestion: 'Remove the link or point it at a page that exists; an archived copy may be on web.archive.org.',
+        confidence: 'likely',
+      };
     case 'refs/missing-script':
     case 'refs/missing-skill': {
       const to = str(d['suggestion']);

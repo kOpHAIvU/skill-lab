@@ -1,0 +1,110 @@
+name: validate
+
+# L0 (G0 safety + G1 lint) for every source in registry/sources.yaml, daily and after each submission (spec §5.1).
+# Sources are cloned with hooks, submodules, LFS and symlinks off; nothing from a skill is run.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Only this owner/repo
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      only:
+        required: false
+        type: string
+      issue:
+        description: Submission issue to report back to
+        required: false
+        type: number
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: registry-write
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Static checks
+        id: run
+        continue-on-error: true
+        env:
+          ONLY: ${{ inputs.only }}
+          # External URLs are checked on the daily run only, so a submission gets its report quickly.
+          URLS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--urls' || '' }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npx tsx packages/registry/src/validate-cli.ts --summary "$RUNNER_TEMP/summary.md" ${ONLY:+--only "$ONLY"} $URLS
+
+      - run: npm run registry:check
+
+      - name: Commit the registry
+        run: |
+          git config user.name 'skill-lab[bot]'
+          git config user.email 'skill-lab[bot]@users.noreply.github.com'
+          git add registry
+          if git diff --cached --quiet; then echo 'No changes.'; exit 0; fi
+          git commit -m "Registry: Static checks $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
+
+      - name: Report to the submission
+        if: inputs.issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/summary.md"
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason completed
+
+  # Spec §19: can this repo's GITHUB_TOKEN list runs and download artifacts in other public repos?
+  # The answer decides whether ingest (plan PR 23) needs a separate read-only token. Informational only.
+  token-probe:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROBE_REPO: ${{ vars.TOKEN_PROBE_REPO || 'actions/upload-artifact' }}
+    steps:
+      - name: List runs and download an artifact from another public repo
+        run: |
+          {
+            echo "### GITHUB_TOKEN across repos ($PROBE_REPO)"
+            if gh api "repos/$PROBE_REPO/actions/runs?per_page=1" --jq '.workflow_runs[0].id' >/dev/null; then
+              echo '- List runs: yes'
+            else
+              echo '- List runs: **no**'
+            fi
+            id=$(gh api "repos/$PROBE_REPO/actions/artifacts?per_page=1" --jq '.artifacts[0].id' 2>/dev/null || true)
+            if [ -z "$id" ] || [ "$id" = null ]; then
+              echo '- Download artifact: not tested (no artifact listed)'
+            elif gh api "repos/$PROBE_REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/a.zip"; then
+              echo "- Download artifact: yes ($(wc -c < "$RUNNER_TEMP/a.zip") bytes)"
+            else
+              echo '- Download artifact: **no**; ingest needs a read-only fine-grained token'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

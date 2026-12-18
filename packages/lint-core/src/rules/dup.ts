@@ -57,8 +57,8 @@ export const identical: Rule = {
   id: 'dup/identical',
   severity: 'info',
   check(skill, repo) {
-    const self = `${skill.dir}`;
-    const copies = (repo.known ?? []).filter((k) => k.hash === skill.hash && !k.id.endsWith(self));
+    // The caller leaves the skill itself out of `known` (spec §8.3); every other entry with the same hash is a copy.
+    const copies = (repo.known ?? []).filter((k) => k.hash === skill.hash);
     const first = earliest(copies);
     if (!first) return [];
     return [

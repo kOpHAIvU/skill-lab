@@ -1,0 +1,55 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T05:10:00Z"
+ },
+ "title": "Skill Lab linter wireframe",
+ "launch": {
+  "view": "canvas",
+  "page": "screens"
+ },
+ "pages": [
+  {
+   "id": "screens",
+   "name": "Linter screens"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1400,
+   "title": "1 · Lint overview",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "screens"
+  },
+  "SkillDetail.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 920,
+   "title": "2 · Skill detail + suppress",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "screens"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "SkillDetail.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Skill Lab · phase 1: linter",
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "screens"
+  }
+ },
+ "designSystems": []
+}

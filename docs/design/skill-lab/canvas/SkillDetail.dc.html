@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t{--bg:#fbfbfa;--card:#fff;--fg:#37352f;--muted:#6f6e69;--border:#ebebea;--input:#dcdcd8;--primary:#2e6fd1;--accent:#f4f4f2;--success:#2f7a58;--success-soft:#e9f4ee;--warning:#9a6316;--warning-soft:#fdf5e6;--destructive:#b93a31;--destructive-soft:#fbecea;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg)}
+a{color:var(--fg)}a:hover{color:var(--primary)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13.5px}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);background:var(--accent)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="t" style="min-height: 1180px; background: var(--bg)">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 0 32px; height: 56px; background: var(--card); border-bottom: 1px solid var(--border)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--fg); color: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">SL</span><b style="font-size: 15px">Skill Lab</b></a>
+<nav aria-label="Sections" style="display: flex; gap: 4px; font-size: 14px">
+<a href="Main.dc.html" aria-current="page" style="padding: 6px 12px; border-radius: 6px; background: var(--accent); font-weight: 500; text-decoration: none">Lint</a>
+<a href="Duplicates.dc.html" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--muted)">Duplicates</a>
+<a href="Rules.dc.html" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--muted)">Rules</a>
+<span aria-disabled="true" style="padding: 6px 12px; color: var(--muted); opacity: .7">Triggers <span style="font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px">phase 2</span></span>
+<span aria-disabled="true" style="padding: 6px 12px; color: var(--muted); opacity: .7">Benchmarks <span style="font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px">phase 3</span></span>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+<label for="ws" style="font-size: 13px; color: var(--muted)">Workspace</label>
+<select id="ws" style="height: 34px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); padding: 0 8px; font: inherit; font-size: 14px"><option>notiq (2 repos)</option></select>
+<button type="button" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Run lint</button>
+</div>
+</header>
+<main style="max-width: 1216px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: var(--muted)"><a href="Main.dc.html" style="color: var(--muted)">Lint run #42</a> / notiq-viewer / <span style="color: var(--fg)">frontend-design</span></nav>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">frontend-design</h1>
+<p style="margin: 0; font-size: 14px; color: var(--muted)"><code>notiq-viewer/.claude/skills/frontend-design/SKILL.md</code> · content hash <code>e32941</code> · vendored from DI-PDF-Remaster</p>
+</div>
+<div style="display: flex; gap: 8px">
+<a href="#" style="height: 34px; display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--input); border-radius: 8px; text-decoration: none; font-size: 14px">Open on GitHub</a>
+<button type="button" onClick="{{rerun}}" style="height: 34px; padding: 0 12px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer">Re-lint this skill</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section aria-label="Findings" style="background: var(--card); border: 1px solid var(--border); border-radius: 10px">
+<h2 style="margin: 0; padding: 14px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--border)">4 findings</h2>
+<ol style="list-style: none; margin: 0; padding: 0">
+<li style="padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="color: var(--warning); font-weight: 500; font-size: 13px">▲ Warning</span><code>description/no-when</code><span style="font-size: 12.5px; color: var(--muted)">line 3</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px">The description says what the skill does but not when Claude should load it. No phrase like “Use when…”, “Trigger…”, or a list of user phrasings.</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Fix: add “Use when building a new screen, restyling one, or when the user asks for a visual direction.” Phase 2 will measure whether it helps.</p>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{openSuppress}}" style="height: 30px; padding: 0 10px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer">Suppress…</button></div>
+</li>
+<li style="padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="color: var(--warning); font-weight: 500; font-size: 13px">▲ Warning</span><code>refs/unknown-dependency</code><span style="font-size: 12.5px; color: var(--muted)">line 78</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px"><code>@mantine/core</code> is not a dependency in <code>notiq-viewer/package.json</code>. The skill tells Claude to theme through Mantine, which the app no longer uses.</p>
+</li>
+<li style="padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="color: var(--warning); font-weight: 500; font-size: 13px">▲ Warning</span><code>refs/missing-path</code><span style="font-size: 12.5px; color: var(--muted)">lines 78, 80</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px"><code>src/theme.ts</code> does not exist in the repo. Closest match by file name: <code>src/constants/theme.ts</code>.</p>
+</li>
+<li style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="color: var(--muted); font-weight: 500; font-size: 13px">○ Info</span><code>refs/missing-path</code><span style="font-size: 12.5px; color: var(--muted)">line 81</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent)">suppressed</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--muted)"><code>*.module.scss</code> is a glob, not a path. Suppressed in <code>.skill-lab.yml</code>: “pattern, not a file”.</p>
+</li>
+</ol>
+</section>
+
+<section aria-label="Source" style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden">
+<h2 style="margin: 0; padding: 14px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--border)">SKILL.md, lines 76–81</h2>
+<pre style="margin: 0; padding: 12px 0; overflow-x: auto; font: 12.5px/20px ui-monospace,SFMono-Regular,Menlo,monospace">
+<span style="display: block; padding: 0 16px"><span style="color: var(--muted)"> 76  </span>Copied from DI-PDF-Remaster, with these notes rewritten for notiq-viewer.</span>
+<span style="display: block; padding: 0 16px"><span style="color: var(--muted)"> 77  </span></span>
+<span style="display: block; padding: 0 16px; background: var(--warning-soft)"><span style="color: var(--muted)"> 78  </span>- In-app screens are already branded through Mantine (`<u>@mantine/core</u>`) and the theme in `<u>src/theme.ts</u>`.</span>
+<span style="display: block; padding: 0 16px"><span style="color: var(--muted)"> 79  </span>  is the brand: fix how it is used, don't invent a new palette or typeface. A colour, radius...</span>
+<span style="display: block; padding: 0 16px; background: var(--warning-soft)"><span style="color: var(--muted)"> 80  </span>  `<u>src/theme.ts</u>`, not into one component's SCSS.</span>
+<span style="display: block; padding: 0 16px"><span style="color: var(--muted)"> 81  </span>- Components come from Mantine first; per-component styles live in the sibling `*.module.scss`.</span>
+</pre>
+</section>
+</div>
+
+<aside aria-label="Skill facts" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Description</h2>
+<p style="margin: 0; font-size: 13.5px; line-height: 20px; padding: 10px 12px; background: var(--accent); border-radius: 8px">Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Length</span><span><b>204</b> / 1,536 listing cap</span></div>
+<div aria-hidden="true" style="height: 6px; border-radius: 999px; background: var(--accent); overflow: hidden"><div style="width: 13%; height: 100%; background: var(--success)"></div></div>
+<span style="font-size: 12.5px; color: var(--muted)">Under 1,024, so it also uploads to claude.ai and the API.</span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>“When to use” phrase</span><span style="color: var(--warning); font-weight: 500">Missing</span></div>
+</section>
+<section style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Size</h2>
+<div style="display: flex; justify-content: space-between"><span>SKILL.md lines</span><span>85 / 500</span></div>
+<div style="display: flex; justify-content: space-between"><span>Estimated tokens</span><span>~2.6k / 5k</span></div>
+<div style="display: flex; justify-content: space-between"><span>Files in folder</span><span>2</span></div>
+<div style="display: flex; justify-content: space-between"><span>Frontmatter keys</span><span><code>name</code>, <code>description</code>, <code>license</code></span></div>
+</section>
+<section style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">History</h2>
+<div style="display: flex; justify-content: space-between"><span>#42 · <code>e32941</code></span><span style="color: var(--warning)">3 warnings</span></div>
+<div style="display: flex; justify-content: space-between"><span>#38 · <code>e32941</code></span><span style="color: var(--warning)">3 warnings</span></div>
+<div style="display: flex; justify-content: space-between"><span>#30 · <code>9b10d4</code></span><span style="color: var(--warning)">2 warnings</span></div>
+<p style="margin: 0; font-size: 12.5px; color: var(--muted)">A new hash means the skill changed. Phase 3 hangs benchmark results on the same hash.</p>
+</section>
+</aside>
+</div>
+</main>
+
+<sc-if value="{{showSuppress}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(15,15,15,.4); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="sup-title" style="width: 100%; max-width: 520px; box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.15)">
+<h2 id="sup-title" style="margin: 0; font-size: 18px; font-weight: 600">Suppress <code>description/no-when</code></h2>
+<p style="margin: 0; font-size: 14px; color: var(--muted)">Suppressions live in the repo, so they go through review like any other change. Copy this into <code>notiq-viewer/.skill-lab.yml</code>.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="reason" style="font-size: 14px; font-weight: 500">Reason <span style="color: var(--destructive)">*</span></label>
+<select id="reason" style="height: 36px; border: 1px solid var(--input); border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; background: var(--card); color: var(--fg)"><option>False positive</option><option>Intentional</option><option>Will fix later</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="note" style="font-size: 14px; font-weight: 500">Note</label><input id="note" value="Only loaded by ui-ux-design, never on its own" style="height: 36px; box-sizing: border-box; border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; background: var(--card); color: var(--fg)"></div>
+<pre style="margin: 0; padding: 12px; background: var(--accent); border-radius: 8px; font: 12.5px/19px ui-monospace,SFMono-Regular,Menlo,monospace; overflow-x: auto">suppress:
+  - rule: description/no-when
+    skill: frontend-design
+    reason: false-positive
+    note: Only loaded by ui-ux-design, never on its own</pre>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closeSuppress}}" style="height: 36px; padding: 0 14px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{closeSuppress}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Copy YAML</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+showSuppress: !!(this.state && this.state.sup),
+openSuppress: () => this.setState({ sup: true }),
+closeSuppress: () => this.setState({ sup: false }),
+rerun: () => {}
+};
+}
+}
+</script>
+</body>
+</html>

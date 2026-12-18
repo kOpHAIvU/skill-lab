@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lint overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.t{--bg:#fbfbfa;--card:#fff;--fg:#37352f;--muted:#6f6e69;--border:#ebebea;--input:#dcdcd8;--primary:#2e6fd1;--accent:#f4f4f2;--success:#2f7a58;--success-soft:#e9f4ee;--warning:#9a6316;--warning-soft:#fdf5e6;--destructive:#b93a31;--destructive-soft:#fbecea;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg)}
+a{color:var(--fg)}a:hover{color:var(--primary)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13.5px}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);background:var(--accent)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="t" style="min-height: 1180px; background: var(--bg)">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 0 32px; height: 56px; background: var(--card); border-bottom: 1px solid var(--border)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--fg); color: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">SL</span><b style="font-size: 15px">Skill Lab</b></a>
+<nav aria-label="Sections" style="display: flex; gap: 4px; font-size: 14px">
+<a href="Main.dc.html" aria-current="page" style="padding: 6px 12px; border-radius: 6px; background: var(--accent); font-weight: 500; text-decoration: none">Lint</a>
+<a href="Duplicates.dc.html" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--muted)">Duplicates</a>
+<a href="Rules.dc.html" style="padding: 6px 12px; border-radius: 6px; text-decoration: none; color: var(--muted)">Rules</a>
+<span aria-disabled="true" style="padding: 6px 12px; color: var(--muted); opacity: .7">Triggers <span style="font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px">phase 2</span></span>
+<span aria-disabled="true" style="padding: 6px 12px; color: var(--muted); opacity: .7">Benchmarks <span style="font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px">phase 3</span></span>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+<label for="ws" style="font-size: 13px; color: var(--muted)">Workspace</label>
+<select id="ws" style="height: 34px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); padding: 0 8px; font: inherit; font-size: 14px"><option>notiq (2 repos)</option></select>
+<button type="button" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Run lint</button>
+</div>
+</header>
+
+<main style="max-width: 1216px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">Lint run #42</h1>
+<p style="margin: 0; font-size: 14px; color: var(--muted)">27 skills in <code>notiq-backend@0484a46</code> and <code>notiq-viewer@3e73be7</code> · triggered by push to <code>main</code> · 4.1 s · no model calls, $0.00</p>
+</div>
+<div style="display: flex; gap: 8px; font-size: 13px">
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--destructive-soft); color: var(--destructive); font-weight: 500">3 new since #41</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--success-soft); color: var(--success); font-weight: 500">1 fixed</span>
+</div>
+</div>
+
+<section aria-label="Summary" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: var(--muted)">Errors · fail CI</span><b style="font-size: 28px; line-height: 36px; color: var(--destructive)">3</b><span style="font-size: 12.5px; color: var(--muted)">broken links</span></div>
+<div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: var(--muted)">Warnings</span><b style="font-size: 28px; line-height: 36px; color: var(--warning)">16</b><span style="font-size: 12.5px; color: var(--muted)">stale paths, size, duplicates</span></div>
+<div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: var(--muted)">Info</span><b style="font-size: 28px; line-height: 36px">4</b><span style="font-size: 12.5px; color: var(--muted)">not checkable, cross-repo</span></div>
+<div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: var(--muted)">Clean skills</span><b style="font-size: 28px; line-height: 36px; color: var(--success)">8 / 27</b><span style="font-size: 12.5px; color: var(--muted)">descriptions: 6,948 chars in total</span></div>
+</section>
+
+<section aria-label="Findings" style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border)">
+<div role="group" aria-label="Severity" style="display: flex; gap: 6px; font-size: 13px">
+<button type="button" aria-pressed="true" style="height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--fg); background: var(--fg); color: var(--card); font: inherit; cursor: pointer">All 23</button>
+<button type="button" aria-pressed="false" style="height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--input); background: var(--card); color: var(--fg); font: inherit; cursor: pointer">Errors 3</button>
+<button type="button" aria-pressed="false" style="height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--input); background: var(--card); color: var(--fg); font: inherit; cursor: pointer">Warnings 16</button>
+<button type="button" aria-pressed="false" style="height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--input); background: var(--card); color: var(--fg); font: inherit; cursor: pointer">Info 4</button>
+</div>
+<select aria-label="Repository" style="height: 30px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; padding: 0 6px"><option>All repos</option></select>
+<select aria-label="Rule" style="height: 30px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; padding: 0 6px"><option>All rules</option></select>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 13px"><input type="checkbox"> Only new</label>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 13px"><input type="checkbox"> Show suppressed (2)</label>
+<input type="search" aria-label="Search findings" placeholder="Search skill, path, message" style="margin-left: auto; width: 240px; height: 30px; box-sizing: border-box; border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; background: var(--card); color: var(--fg)">
+</div>
+<div style="overflow-x: auto">
+<table class="tbl" style="min-width: 960px">
+<thead><tr><th scope="col" style="width: 10%">Severity</th><th scope="col" style="width: 17%">Rule</th><th scope="col" style="width: 20%">Skill</th><th scope="col" style="width: 16%">Where</th><th scope="col" style="width: 37%">Message</th></tr></thead>
+<tbody>
+<tr><td><span style="color: var(--destructive); font-weight: 500">● Error</span></td><td><code>refs/broken-link</code></td><td><a href="SkillDetail.dc.html">write-spec</a><br><span style="font-size: 12px; color: var(--muted)">notiq-backend</span></td><td><code>SKILL.md:16</code></td><td>Link <code>../../CONNECTORS.md</code> points outside the repo; the file does not exist. <span style="font-size: 12px; color: var(--destructive)">new</span></td></tr>
+<tr><td><span style="color: var(--destructive); font-weight: 500">● Error</span></td><td><code>refs/broken-link</code></td><td>write-spec<br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:16</code></td><td>Same link, same file (duplicate skill).</td></tr>
+<tr><td><span style="color: var(--destructive); font-weight: 500">● Error</span></td><td><code>refs/broken-link</code></td><td>design-critique<br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:15</code></td><td>Link <code>../../CONNECTORS.md</code>: file does not exist.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>refs/unknown-dependency</code></td><td><a href="SkillDetail.dc.html">frontend-design</a><br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:78</code></td><td><code>@mantine/core</code> is not in <code>package.json</code>. The skill still describes Mantine theming.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>refs/missing-path</code></td><td><a href="SkillDetail.dc.html">frontend-design</a><br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:78</code></td><td><code>src/theme.ts</code> not found. Closest: <code>src/constants/theme.ts</code>.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>refs/missing-skill</code></td><td>spring-boot<br><span style="font-size: 12px; color: var(--muted)">notiq-backend</span></td><td><code>SKILL.md:15</code></td><td>Refers to skills <code>event-driven</code>, <code>code-quality</code>, <code>jpa-patterns</code>, which are not in the workspace. <span style="font-size: 12px; color: var(--destructive)">new</span></td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>refs/missing-path</code></td><td>spring-boot<br><span style="font-size: 12px; color: var(--muted)">notiq-backend</span></td><td><code>SKILL.md:249</code></td><td><code>references/topology.md</code> not found in the skill folder.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>size/too-long</code></td><td>test-quality<br><span style="font-size: 12px; color: var(--muted)">notiq-backend</span></td><td><code>SKILL.md</code></td><td>579 lines, limit 500. Move reference material into separate files.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>size/over-compaction-budget</code></td><td>unslop<br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md</code></td><td>~8.3k tokens. After compaction only the first 5,000 are kept.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>frontmatter/name-mismatch</code></td><td>composition-patterns<br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:2</code></td><td><code>name: vercel-composition-patterns</code> differs from the folder name, so <code>/composition-patterns</code> does not exist.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>description/no-when</code></td><td><a href="SkillDetail.dc.html">frontend-design</a><br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:3</code></td><td>Description says what the skill does, not when to use it.</td></tr>
+<tr><td><span style="color: var(--warning); font-weight: 500">▲ Warning</span></td><td><code>dup/identical</code></td><td><a href="Duplicates.dc.html">write-spec</a><br><span style="font-size: 12px; color: var(--muted)">both repos</span></td><td><code>2 copies</code></td><td>Byte-identical in both repos. <a href="Duplicates.dc.html">See duplicates</a></td></tr>
+<tr><td><span style="color: var(--muted); font-weight: 500">○ Info</span></td><td><code>refs/unverifiable</code></td><td>ui-ux-design<br><span style="font-size: 12px; color: var(--muted)">notiq-viewer</span></td><td><code>SKILL.md:17</code></td><td><code>dsys/AGENTS.md</code> is inside the <code>dsys</code> submodule, which was not checked out.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted)"><span>Showing 13 of 23</span><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; cursor: pointer">Show 10 more</button></div>
+</section>
+
+<section aria-label="Recent runs" style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden">
+<h2 style="margin: 0; padding: 14px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--border)">Recent runs</h2>
+<table class="tbl">
+<thead><tr><th scope="col" style="width: 10%">Run</th><th scope="col" style="width: 26%">Trigger</th><th scope="col" style="width: 14%">Errors</th><th scope="col" style="width: 14%">Warnings</th><th scope="col" style="width: 14%">Info</th><th scope="col" style="width: 22%">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 500">#42</th><td>push <code>notiq-backend@0484a46</code></td><td>3</td><td>16</td><td>4</td><td><span style="color: var(--destructive)">Failed gate</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">#41</th><td>nightly, both repos</td><td>1</td><td>15</td><td>4</td><td><span style="color: var(--destructive)">Failed gate</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">#40</th><td>pull request on notiq-viewer</td><td>1</td><td>15</td><td>3</td><td><span style="color: var(--muted)">Retried 1×, clone timeout</span></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

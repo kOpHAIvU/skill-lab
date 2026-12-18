@@ -54,9 +54,16 @@ Exit codes: 0 every gate passed, 1 a gate failed, 2 usage error. The patch holds
 `git apply fixes.diff`.
 
 `check --level 1-4 --dry-run` prints the plan for Claude checks from `.skill-lab.yml` (spec §6.1): which levels run,
-how many runs, tokens and estimated cost against your budget, and why a level is skipped. It makes no model call;
-running levels 1–4 arrives with the runner. The reference model, allowed L2 models, prices and per-run estimates are
+how many runs, tokens and estimated cost against your budget, and why a level is skipped. It makes no model call.
+The reference model, allowed L2 models, prices and per-run estimates are
 the operator's settings in `operator.yaml`; the reference model is not chosen yet, so cost shows as unknown.
+
+`check --level 1 --model <model>` also runs the L1 review (spec §8.1): one `claude -p` call per skill, with no tools,
+using your own Claude Code login or `ANTHROPIC_API_KEY`. Claude gets the skill as text plus the L0 findings and answers
+in a fixed JSON shape: a proposed description, sections to move to `references/` or cut, and unclear instructions. Each
+becomes a fix labelled as Claude's advice; it never changes a verdict or the exit code. An answer that is not in the
+shape is rejected whole, and items that point at headings or lines not in SKILL.md are left out. Unsafe skills are
+never sent. Levels 2–4 still need `--dry-run`.
 
 `--format github` prints GitHub Actions workflow commands, so each finding shows up as an annotation on the pull
 request.

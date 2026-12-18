@@ -76,7 +76,7 @@ export interface RepoContext {
   skills?: readonly string[];
   /** Submodule paths from .gitmodules; references into them are unverifiable. */
   submodules?: readonly string[];
-  /** Skills already in the catalog: the competition set for `dup/*`. */
+  /** Skills already in the catalog, without the skill being checked: the competition set for `dup/*`. */
   known?: readonly KnownSkill[];
 }
 

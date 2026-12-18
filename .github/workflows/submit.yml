@@ -1,6 +1,6 @@
 name: submit
 
-# Adds a submitted source to registry/sources.yaml (spec §12, §15).
+# Adds a submitted source to registry/sources.yaml, then runs the static checks on it (spec §12, §15).
 # The issue body is untrusted: it reaches the script only through an environment variable, never a shell interpolation.
 
 on:
@@ -11,15 +11,17 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: registry-write
-  cancel-in-progress: false
-
 jobs:
   submit:
     if: contains(github.event.issue.labels.*.name, 'submission')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: registry-write
+      cancel-in-progress: false
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      only: ${{ steps.decide.outputs.only }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +72,14 @@ jobs:
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$COMMENT_FILE"
           case "$ACTION" in
-            duplicate) gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" ;;
-            reject) gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" ;;
+            duplicate|reject) gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned" ;;
           esac
+
+  # A push made with GITHUB_TOKEN does not start other workflows, so the checks are called from here.
+  validate:
+    needs: submit
+    if: needs.submit.outputs.action == 'add'
+    uses: ./.github/workflows/validate.yml
+    with:
+      only: ${{ needs.submit.outputs.only }}
+      issue: ${{ github.event.issue.number }}

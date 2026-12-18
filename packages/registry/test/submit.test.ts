@@ -143,10 +143,10 @@ describe('submit-cli', () => {
     const cli = resolve(import.meta.dirname, '../src/submit-cli.ts');
     execFileSync(process.execPath, ['--import', 'tsx', cli], { env, stdio: 'pipe' });
     expect(await readFile(join(dir, 'registry/sources.yaml'), 'utf8')).toContain('owner: acme');
-    expect(await readFile(join(dir, 'output'), 'utf8')).toBe('action=add\n');
+    expect(await readFile(join(dir, 'output'), 'utf8')).toBe('action=add\nonly=acme/skills\n');
     expect(await readFile(join(dir, 'comment.md'), 'utf8')).toContain('Added acme/skills.');
 
     execFileSync(process.execPath, ['--import', 'tsx', cli], { env: { ...env, ISSUE_NUMBER: '10' }, stdio: 'pipe' });
-    expect(await readFile(join(dir, 'output'), 'utf8')).toBe('action=add\naction=duplicate\n');
+    expect(await readFile(join(dir, 'output'), 'utf8')).toBe('action=add\nonly=acme/skills\naction=duplicate\nonly=\n');
   }, 30000);
 });

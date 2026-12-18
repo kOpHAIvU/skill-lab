@@ -2,11 +2,18 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { g1, lintSkill, loadRepoContext, loadSkill } from '@skill-lab/lint-core';
+import {
+  findRepoRoot,
+  findSkills,
+  g1,
+  lintSkill,
+  loadRepoContext,
+  loadSkill,
+  repoRelative,
+} from '@skill-lab/lint-core';
 import type { Skill } from '@skill-lab/lint-core';
 import { fixesFor, toPatch } from '@skill-lab/fixes';
 import { screen } from '@skill-lab/safety';
-import { findRepoRoot, findSkills, repoRelative } from './discover.js';
 import { failed, toJson, toSarif, toText } from './report.js';
 import type { Report, SkillReport } from './report.js';
 

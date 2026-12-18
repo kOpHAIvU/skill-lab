@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/sources.schema.json",
+  "title": "registry/sources.yaml",
+  "description": "Submitted sources (spec §7.1, §12). Written by the submit Action or a reviewed pull request.",
+  "type": "object",
+  "required": ["version", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["owner", "repo", "added"],
+        "additionalProperties": false,
+        "properties": {
+          "owner": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" },
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,100}$" },
+          "ref": { "type": "string", "pattern": "^[A-Za-z0-9._/-]{1,200}$", "description": "Branch or tag; the default branch when absent." },
+          "path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/@ -]{1,300}$",
+            "description": "One skill folder or plugin inside the repo; the whole repo when absent."
+          },
+          "added": { "type": "string", "format": "date" },
+          "issue": { "type": "integer", "minimum": 1, "description": "Submission issue that added it." },
+          "opted_in_benchmark": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  }
+}

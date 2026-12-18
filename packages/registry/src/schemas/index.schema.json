@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/index.schema.json",
+  "title": "registry/index.json",
+  "description": "Small summary of every skill, for search on the site (spec §12, §13).",
+  "type": "object",
+  "required": ["version", "generated_at", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hash", "name", "description", "verdict", "repos", "warnings", "errors", "fixes", "checked_at"],
+        "additionalProperties": false,
+        "properties": {
+          "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "maxLength": 300 },
+          "category": { "type": "string" },
+          "license": { "type": "string" },
+          "model": { "type": "string", "description": "Reference model of the verdict; absent for L0-only verdicts." },
+          "verdict": { "enum": ["Unsafe", "Invalid", "Validated", "Qualified", "Not qualified", "Inconclusive"] },
+          "repos": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" }
+          },
+          "errors": { "type": "integer", "minimum": 0 },
+          "warnings": { "type": "integer", "minimum": 0 },
+          "fixes": { "type": "integer", "minimum": 0 },
+          "checked_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

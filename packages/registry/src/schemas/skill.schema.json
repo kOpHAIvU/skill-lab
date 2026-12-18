@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/skill.schema.json",
+  "title": "registry/skills/<hash>.json",
+  "description": "One skill version: metadata, where it was seen, G0–G1 results, fixes and verdict (spec §12). No copy of the skill.",
+  "type": "object",
+  "required": ["version", "hash", "name", "description", "size", "locations", "g0", "g1", "findings", "fixes", "verdict", "checked_at"],
+  "additionalProperties": false,
+  "$defs": {
+    "location": {
+      "type": "object",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": { "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } }
+    },
+    "excerpt": { "type": "string", "maxLength": 400 }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "name": { "type": "string", "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "category": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "license": { "type": "string", "maxLength": 100 },
+    "size": {
+      "type": "object",
+      "required": ["lines", "tokens", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "lines": { "type": "integer", "minimum": 0 },
+        "tokens": { "type": "integer", "minimum": 0, "description": "Offline estimate." },
+        "files": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["owner", "repo", "sha", "path", "first_seen", "last_seen"],
+        "additionalProperties": false,
+        "properties": {
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "path": { "type": "string" },
+          "first_seen": { "type": "string", "format": "date" },
+          "last_seen": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "g0": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["pass", "review", "unsafe"] },
+        "cleared_by": { "type": "string", "description": "Reviewer who cleared a review finding (reviews.yaml)." }
+      }
+    },
+    "g1": {
+      "type": "object",
+      "required": ["passed", "errors", "warnings", "infos"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "infos": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "severity", "message", "location"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "type": "string" },
+          "severity": { "enum": ["error", "warning", "info"] },
+          "message": { "type": "string", "maxLength": 1000 },
+          "location": { "$ref": "#/$defs/location" },
+          "excerpt": { "$ref": "#/$defs/excerpt" }
+        }
+      }
+    },
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "problem", "where", "evidence", "impact", "suggestion", "confidence", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "rule": { "type": "string" },
+          "problem": { "type": "string", "maxLength": 1000 },
+          "where": { "$ref": "#/$defs/location" },
+          "evidence": { "type": "string", "maxLength": 1000 },
+          "impact": { "type": "string", "maxLength": 200 },
+          "suggestion": { "type": "string", "maxLength": 2000 },
+          "confidence": { "enum": ["mechanical", "likely", "idea"] },
+          "source": { "enum": ["L0", "L1", "L2", "L3", "L4"] }
+        }
+      }
+    },
+    "patch": { "type": "string", "maxLength": 20000, "description": "Mechanical fixes as a unified diff (spec §11.3)." },
+    "verdict": { "enum": ["Unsafe", "Invalid", "Validated", "Qualified", "Not qualified", "Inconclusive"] },
+    "checked_at": { "type": "string", "format": "date-time" }
+  }
+}

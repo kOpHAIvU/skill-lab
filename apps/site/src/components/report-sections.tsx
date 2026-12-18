@@ -16,6 +16,8 @@ import Link from 'next/link';
 import type { PoolFile, RecordFix, SeenAt, SkillRecord } from '@skill-lab/registry';
 import type { Dictionary, Locale } from '@/i18n/dictionaries';
 import { githubBlob, reportPath } from '@/lib/site';
+import { benchVariant, gatePools, shownVerdict } from '@/lib/bench';
+import { loadPools } from '@/lib/registry';
 import { scoreVariant } from '@/lib/trigger';
 import { VerdictBadge } from './verdict-badge';
 
@@ -33,7 +35,7 @@ function SourceLink({ at, loc }: { at: SeenAt; loc: { file: string; line?: numbe
 }
 
 export function GateCards({ record, pools, t }: { record: SkillRecord; pools: PoolFile[]; t: Dictionary }) {
-  const g2 = pools[0];
+  const { g2, g3 } = gatePools(pools);
   const g0 = record.g0;
   const g1 = record.g1;
   type BadgeVariant = 'success' | 'warning' | 'destructive' | 'secondary' | 'info';
@@ -66,7 +68,21 @@ export function GateCards({ record, pools, t }: { record: SkillRecord; pools: Po
           detail: t.report.notRun,
           variant: 'secondary',
         },
-    { key: 'g3', title: t.report.gate.g3, status: t.report.notRunShort, detail: t.report.notRun, variant: 'secondary' },
+    g3?.bench_score
+      ? {
+          key: 'g3',
+          title: t.report.gate.g3,
+          status: t.report.bench.status[g3.bench_score.status],
+          detail: t.report.trigger.gateDetail(g3.test_set, g3.model),
+          variant: g3.disputed ? 'warning' : benchVariant[g3.bench_score.status],
+        }
+      : {
+          key: 'g3',
+          title: t.report.gate.g3,
+          status: t.report.notRunShort,
+          detail: t.report.notRun,
+          variant: 'secondary',
+        },
   ];
   return (
     <section aria-labelledby="gates" className="flex flex-col gap-3">
@@ -256,7 +272,7 @@ export function Versions({
                     )}
                   </TableCell>
                   <TableCell>
-                    <VerdictBadge verdict={v.verdict} t={t} />
+                    <VerdictBadge verdict={shownVerdict(v.verdict, loadPools(v.hash))} t={t} />
                   </TableCell>
                   <TableCell className="tabular-nums">{first}</TableCell>
                   <TableCell className="tabular-nums">{last}</TableCell>

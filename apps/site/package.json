@@ -24,6 +24,7 @@
     "@skill-lab/lint-core": "0.0.0",
     "@skill-lab/registry": "0.0.0",
     "@skill-lab/safety": "0.0.0",
+    "@skill-lab/scoring": "0.0.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

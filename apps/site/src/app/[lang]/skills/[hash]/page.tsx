@@ -16,10 +16,12 @@ import { notFound } from 'next/navigation';
 import { CopyField } from '@/components/copy-field';
 import { PatchDownload } from '@/components/patch-download';
 import { FindingsTable, FixList, GateCards, Versions } from '@/components/report-sections';
+import { BenchSection } from '@/components/bench-section';
 import { TriggerSection } from '@/components/trigger-section';
 import { VerdictBadge } from '@/components/verdict-badge';
 import { getDictionary, isLocale, locales } from '@/i18n/dictionaries';
 import { loadAllRecords, loadIndex, loadPools, loadRecord, versionsOf } from '@/lib/registry';
+import { shownVerdict } from '@/lib/bench';
 import { badgePath, githubTree, reportPath, siteUrl } from '@/lib/site';
 
 type Params = Promise<{ lang: string; hash: string }>;
@@ -47,11 +49,12 @@ export default async function ReportPage({ params }: { params: Params }) {
   if (!record) notFound();
   const t = getDictionary(lang);
   const at = record.locations[0]!;
+  const pools = loadPools(record.hash);
+  const verdict = shownVerdict(record.verdict, pools);
   const badge = `${siteUrl}${badgePath(at, record.name)}`;
   const report = `${siteUrl}${reportPath('en', record.hash)}`;
-  const snippet = `[![Skill Lab: ${record.verdict}](${badge})](${report})`;
+  const snippet = `[![Skill Lab: ${verdict}](${badge})](${report})`;
   const mechanical = record.fixes.filter((f) => f.confidence === 'mechanical').length;
-  const pools = loadPools(record.hash);
 
   return (
     <>
@@ -72,7 +75,7 @@ export default async function ReportPage({ params }: { params: Params }) {
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{record.name}</h1>
-          <VerdictBadge verdict={record.verdict} t={t} />
+          <VerdictBadge verdict={verdict} t={t} />
         </div>
         <p className="max-w-3xl text-muted-foreground">{record.description}</p>
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
@@ -111,6 +114,7 @@ export default async function ReportPage({ params }: { params: Params }) {
         <TabsList>
           <TabsTrigger value="overview">{t.report.tabs.overview}</TabsTrigger>
           <TabsTrigger value="trigger">{t.report.tabs.trigger}</TabsTrigger>
+          <TabsTrigger value="bench">{t.report.tabs.bench}</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" forceMount className="flex flex-col gap-8 data-[state=inactive]:hidden">
           <FixList
@@ -131,6 +135,9 @@ export default async function ReportPage({ params }: { params: Params }) {
         </TabsContent>
         <TabsContent value="trigger" forceMount className="data-[state=inactive]:hidden">
           <TriggerSection pools={pools} at={at} t={t} />
+        </TabsContent>
+        <TabsContent value="bench" forceMount className="data-[state=inactive]:hidden">
+          <BenchSection pools={pools} t={t} />
         </TabsContent>
       </Tabs>
       <Versions record={record} versions={versionsOf(record, loadAllRecords())} lang={lang} t={t} />

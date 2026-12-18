@@ -61,5 +61,5 @@ jobs:
         run: |
           test "$OUTCOME" = failure
           test "$RESULT" = fail
-          node -e 'const s = require(process.argv[1]); if (!s.runs[0].results.some((r) => r.ruleId === "refs/broken-link")) process.exit(1)' "$SARIF"
+          node -e 'const s = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); if (!s.runs[0].results.some((r) => r.ruleId === "refs/broken-link")) process.exit(1)' "$SARIF"
           git apply --check "$PATCH"

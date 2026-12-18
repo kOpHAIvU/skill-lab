@@ -15,5 +15,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["packages/*/src", "packages/*/test", "apps/*/src", "apps/*/test", "*.config.ts"]
+  "include": ["packages/*/src", "packages/*/test", "apps/cli/src", "apps/cli/test", "apps/site/test", "*.config.ts"]
 }

@@ -25,6 +25,8 @@ Status: P0a in progress (static checks and CLI). Packages are placeholders until
 | `packages/runner`    | `claude -p`, containers, checks, early stopping                       |
 | `packages/scoring`   | G2/G3 statistics, baselines, verdicts                                 |
 | `apps/cli`           | `npx skill-lab lint \| check`                                         |
+| `apps/site`          | Public site: Next.js 16 static export on `@vulh/dsys`, EN and VI      |
+| `vendor`             | `@vulh/dsys` tarball until the package is on npm                      |
 | `.github/workflows`  | `ci.yml` now; `validate`, `ingest`, `qualify`, `site` in later phases |
 
 ## Development
@@ -34,4 +36,6 @@ Node 22 (see `.nvmrc`).
 ```bash
 npm install
 npm run check   # lint (ESLint + Prettier), typecheck, tests
+npm run build   # static export of the site to apps/site/out
+npm run dev -w @skill-lab/site
 ```

@@ -1,0 +1,10 @@
+{
+  "name": "@skill-lab/planner",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reads .skill-lab.yml, plans runs, estimates cost, enforces caps (spec \u00a76).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

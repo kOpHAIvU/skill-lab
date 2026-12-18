@@ -1,0 +1,10 @@
+{
+  "name": "@skill-lab/scoring",
+  "version": "0.0.0",
+  "private": true,
+  "description": "G2/G3 statistics, baselines and verdicts (spec \u00a79).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

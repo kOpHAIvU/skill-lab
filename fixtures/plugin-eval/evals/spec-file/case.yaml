@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: Spec File
+runs: 3
+execution:
+  prompt: Write a short spec for CSV export and save it as docs/export.md.
+  timeout_seconds: 600
+context:
+  scaffold_script: seed.sh
+graders:
+  - name: spec-written
+    type: file_exists
+    path: docs/*.md
+  - name: no-todo
+    type: regex
+    target: { source: file, path: docs/export.md }
+    pattern: TODO
+    match: not_contains
+    weight: 2
+  - name: three-headings
+    type: regex
+    pattern: '^## '
+    match: count:3
+  - name: not-created
+    type: file_exists
+    path: tmp/*
+    exists: false

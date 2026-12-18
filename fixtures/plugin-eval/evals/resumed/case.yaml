@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: resumed
+execution:
+  prompt: Now fix the failing test.
+context:
+  history_file: history.jsonl
+graders:
+  - { name: done, type: regex, pattern: fixed }

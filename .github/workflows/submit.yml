@@ -79,6 +79,11 @@ jobs:
   validate:
     needs: submit
     if: needs.submit.outputs.action == 'add'
+    # A called workflow gets no more than its caller grants; validate.yml's token-probe job asks for actions: read.
+    permissions:
+      contents: write
+      issues: write
+      actions: read
     uses: ./.github/workflows/validate.yml
     with:
       only: ${{ needs.submit.outputs.only }}

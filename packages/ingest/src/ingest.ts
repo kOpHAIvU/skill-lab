@@ -24,6 +24,7 @@ import {
 } from '@skill-lab/registry';
 import { scoreTrigger, triggerFixes, type TriggerScore } from '@skill-lab/scoring';
 import { loadTestSet, type TestSet } from '@skill-lab/test-sets';
+import { poolBenchScore } from './bench-score.js';
 import type { ApiRun, GitHubApi } from './github.js';
 
 /** The workflow whose signatures ingest trusts, as `gh attestation verify --signer-workflow` takes it. */
@@ -429,6 +430,13 @@ export async function ingest(o: IngestOptions): Promise<IngestReport> {
         ...(pool.runs.length ? triggerFixes(full, where) : []),
       ] as RecordFix[],
     };
+    const bench = await poolBenchScore(
+      o.registry,
+      pool,
+      set.cases.map((c) => c.name),
+    );
+    if (bench) next.bench_score = bench;
+    else delete next.bench_score;
     if (pool.quick.length) {
       const quick = scoreTrigger(pool.skill, set.prompts, pool.quick, { kind: 'quick', thresholds: set.thresholds.g2 });
       next.quick_score = toScore(quick);

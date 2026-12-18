@@ -272,6 +272,173 @@
           "description": "The case stopped early at this many runs per arm in that qualify run."
         }
       }
+    },
+    "benchArm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "runs"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "benchScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "with",
+        "without",
+        "delta",
+        "delta_ci90",
+        "p",
+        "cost_ratio",
+        "duration_ratio",
+        "cases",
+        "worse_cases",
+        "excluded"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "helps",
+            "cheaper",
+            "fail",
+            "inconclusive",
+            "incomplete"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "with": {
+          "$ref": "#/$defs/benchArm"
+        },
+        "without": {
+          "$ref": "#/$defs/benchArm"
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta_ci90": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "low",
+                "high"
+              ],
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "p": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cost_ratio": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ratio": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "with",
+              "without",
+              "baseline_runs",
+              "delta",
+              "fisher_p",
+              "worse"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "with": {
+                "$ref": "#/$defs/benchArm"
+              },
+              "without": {
+                "$ref": "#/$defs/benchArm"
+              },
+              "baseline_runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "delta": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "fisher_p": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "worse": {
+                "type": "boolean"
+              },
+              "stopped_at": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "worse_cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runs_needed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   },
   "properties": {
@@ -341,6 +508,9 @@
         "$ref": "#/$defs/benchRun"
       },
       "description": "L4 runs of this skill version, both arms."
+    },
+    "bench_score": {
+      "$ref": "#/$defs/benchScore"
     }
   }
 }

@@ -1,0 +1,135 @@
+{
+  "maxWarnings": 5,
+  "safety": [
+    {
+      "id": "safety/remote-exec",
+      "effect": "blocks"
+    },
+    {
+      "id": "safety/secret-access",
+      "effect": "blocks"
+    },
+    {
+      "id": "safety/instruction-override",
+      "effect": "blocks"
+    },
+    {
+      "id": "safety/hidden-text",
+      "effect": "blocks"
+    },
+    {
+      "id": "safety/obfuscated-script",
+      "effect": "blocks"
+    },
+    {
+      "id": "safety/destructive-command",
+      "effect": "review"
+    },
+    {
+      "id": "safety/broad-tools",
+      "effect": "info"
+    }
+  ],
+  "lint": [
+    {
+      "id": "frontmatter/missing",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "frontmatter/unknown-key",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "frontmatter/name-mismatch",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "frontmatter/name-invalid",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "description/missing",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "description/over-listing-cap",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "description/over-upload-cap",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "description/too-short",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "description/no-when",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "size/too-long",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "size/over-compaction-budget",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "refs/broken-link",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "refs/missing-path",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "refs/missing-script",
+      "severity": "error",
+      "daily": false
+    },
+    {
+      "id": "refs/missing-skill",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "refs/unverifiable",
+      "severity": "info",
+      "daily": false
+    },
+    {
+      "id": "meta/no-license",
+      "severity": "warning",
+      "daily": false
+    },
+    {
+      "id": "dup/identical",
+      "severity": "info",
+      "daily": false
+    },
+    {
+      "id": "dup/description-overlap",
+      "severity": "info",
+      "daily": false
+    },
+    {
+      "id": "refs/dead-url",
+      "severity": "warning",
+      "daily": true
+    }
+  ]
+}

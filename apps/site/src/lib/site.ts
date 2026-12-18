@@ -30,3 +30,7 @@ export function githubTree(l: SeenAt): string {
 export function githubBlob(l: SeenAt, file: string, line?: number): string {
   return `https://github.com/${l.owner}/${l.repo}/blob/${l.sha}/${file}${line ? `#L${line}` : ''}`;
 }
+
+/** This repo: the submission form and the CLI live here. */
+export const skillLabRepo = 'https://github.com/kOpHAIvU/skill-lab';
+export const submitIssueUrl = `${skillLabRepo}/issues/new?template=submit-skill.yml`;

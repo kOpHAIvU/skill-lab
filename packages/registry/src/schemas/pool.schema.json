@@ -203,6 +203,75 @@
           }
         }
       }
+    },
+    "benchRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "run_id",
+        "attempt",
+        "case",
+        "arm",
+        "status",
+        "passed",
+        "cost_usd",
+        "duration_ms"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "integer"
+        },
+        "attempt": {
+          "type": "integer"
+        },
+        "case": {
+          "type": "string"
+        },
+        "arm": {
+          "enum": [
+            "with",
+            "without"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "infra"
+          ]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skill_used": {
+          "type": "boolean",
+          "description": "With arm: the session invoked the skill under test."
+        },
+        "failed_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels of checks that failed."
+        },
+        "stopped_at": {
+          "type": "integer",
+          "description": "The case stopped early at this many runs per arm in that qualify run."
+        }
+      }
     }
   },
   "properties": {
@@ -265,6 +334,13 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "bench_runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/benchRun"
+      },
+      "description": "L4 runs of this skill version, both arms."
     }
   }
 }

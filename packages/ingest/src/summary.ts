@@ -17,6 +17,13 @@ export function ingestSummary(r: IngestReport): string {
     const rejected = r.sources.flatMap((s) => s.rejected.map((x) => `- ${s.source} run ${x.id}: ${x.reason}`));
     if (rejected.length) lines.push('', '## Rejected', '', ...rejected);
     lines.push('', `${r.pools.length} result file${r.pools.length === 1 ? '' : 's'} updated.`);
+    if (r.baseline_runs) {
+      lines.push(
+        '',
+        `${r.baseline_runs} "without skill" run${r.baseline_runs === 1 ? '' : 's'} added to shared baselines` +
+          (r.held ? `; ${r.held} held as outliers for review (see \`held\` in registry/baselines/).` : '.'),
+      );
+    }
     lines.push('', '"Waiting" runs used a qualify.yml commit that is not in operator.yaml accepted_workflows.');
   }
   return `${lines.join('\n')}\n`;

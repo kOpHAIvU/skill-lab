@@ -193,7 +193,51 @@ export interface PoolFile {
   fixes: RecordFix[];
   /** Runs of this skill that were seen and later deleted (spec §9.3). */
   deleted_runs?: number;
+  /** L4 runs of this skill version, both arms (spec §9.2). */
+  bench_runs?: PooledBenchRun[];
   /** Two or more deleted runs: the result is shown as disputed until a maintainer reviews it. */
   disputed?: boolean;
+  updated_at: string;
+}
+
+export interface PooledBenchRun {
+  source: string;
+  run_id: number;
+  attempt: number;
+  case: string;
+  arm: 'with' | 'without';
+  status: 'ok' | 'infra';
+  passed: boolean;
+  cost_usd: number | null;
+  duration_ms: number;
+  /** With arm: the session invoked the skill under test. */
+  skill_used?: boolean;
+  /** Labels of the checks that failed. */
+  failed_checks?: string[];
+  /** The case stopped early at this many runs per arm in that qualify run. */
+  stopped_at?: number;
+}
+
+export interface BaselineRun {
+  source: string;
+  run_id: number;
+  attempt: number;
+  workflow_version: number;
+  created_at: string;
+  status: 'ok' | 'infra';
+  passed: boolean;
+  cost_usd: number | null;
+  duration_ms: number;
+  /** Why the run is held for maintainer review; held runs are neither reused nor scored. */
+  held?: string;
+}
+
+/** registry/baselines/<model>/<test-set>/<case>.json: shared "without skill" runs (spec §10.3). */
+export interface BaselineFile {
+  version: 1;
+  model: string;
+  test_set: string;
+  case: string;
+  runs: BaselineRun[];
   updated_at: string;
 }

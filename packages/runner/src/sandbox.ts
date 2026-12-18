@@ -222,3 +222,35 @@ export async function startEgress(
   }
   return { network, proxy: `http://${proxyName}:3128`, stop };
 }
+
+/** docker/bench.Dockerfile in this checkout. */
+export const BENCH_DOCKERFILE = new URL('../../../docker/bench.Dockerfile', import.meta.url);
+
+/** Builds the benchmark image with the pinned Claude Code version; the tag names the version. */
+export async function buildBenchImage(o: {
+  tag: string;
+  claudeCodeVersion: string;
+  dockerfile?: string;
+  docker?: string;
+  spawn?: SpawnFn;
+}): Promise<void> {
+  const dockerfile = o.dockerfile ?? decodeURIComponent(BENCH_DOCKERFILE.pathname);
+  const context = decodeURIComponent(new URL('../../../', import.meta.url).pathname);
+  const r = await run({
+    docker: o.docker ?? 'docker',
+    spawn: o.spawn,
+    timeoutMs: 1_200_000,
+    args: [
+      'build',
+      '-q',
+      '-f',
+      dockerfile,
+      '--build-arg',
+      `CLAUDE_CODE_VERSION=${o.claudeCodeVersion}`,
+      '-t',
+      o.tag,
+      context,
+    ],
+  });
+  if (r.exitCode !== 0) throw new Error(`docker build failed: ${r.stderr.trim().slice(-500)}`);
+}

@@ -3,7 +3,10 @@ import { dirname, join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { check } from './schema.js';
 import type { SchemaName } from './schema.js';
-import type { IndexFile, PoolFile, ReviewsFile, RunsFile, SkillRecord, SourcesFile } from './types.js';
+import type { BaselineFile, IndexFile, PoolFile, ReviewsFile, RunsFile, SkillRecord, SourcesFile } from './types.js';
+
+/** Model ids can hold characters that are awkward in paths; `/`, `:` and backslashes become `_`. */
+const modelDir = (model: string) => model.replace(/[/:\\]/g, '_');
 
 /** Paths inside the registry folder (spec §12). */
 export const paths = {
@@ -12,9 +15,10 @@ export const paths = {
   index: 'index.json',
   skill: (hash: string) => `skills/${hash}.json`,
   runs: (owner: string, repo: string) => `runs/${owner}/${repo}.json`,
-  /** Model ids can hold characters that are awkward in paths; `/` and `:` become `_`. */
   pool: (hash: string, model: string, testSet: string) =>
-    `results/${hash}/${model.replace(/[/:\\]/g, '_')}/${testSet}.json`,
+    `results/${hash}/${modelDir(model)}/${testSet}.json`,
+  baseline: (model: string, testSet: string, benchCase: string) =>
+    `baselines/${modelDir(model)}/${testSet}/${benchCase}.json`,
 } as const;
 
 export class RegistryError extends Error {
@@ -71,6 +75,34 @@ export async function readPool(root: string, hash: string, model: string, testSe
 export const writePool = (root: string, v: PoolFile) =>
   save(join(root, paths.pool(v.hash, v.model, v.test_set)), 'pool', v, false);
 
+export async function readBaseline(
+  root: string,
+  model: string,
+  testSet: string,
+  benchCase: string,
+): Promise<BaselineFile | null> {
+  try {
+    return await load(join(root, paths.baseline(model, testSet, benchCase)), 'baseline', false);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw e;
+  }
+}
+export const writeBaseline = (root: string, v: BaselineFile) =>
+  save(join(root, paths.baseline(v.model, v.test_set, v.case)), 'baseline', v, false);
+
+/** Every baseline file for one model, by test set and case. */
+export async function readBaselines(root: string, model: string): Promise<BaselineFile[]> {
+  const dir = join(root, 'baselines', modelDir(model));
+  let files: string[];
+  try {
+    files = (await readdir(dir, { recursive: true })).filter((f) => f.endsWith('.json'));
+  } catch {
+    return [];
+  }
+  return Promise.all(files.sort().map((f) => load(join(dir, f), 'baseline', false)));
+}
+
 /** Every stored skill record. */
 export async function readAllSkills(root: string): Promise<SkillRecord[]> {
   let names: string[];
@@ -102,6 +134,7 @@ export async function checkRegistry(root: string): Promise<string[]> {
   for (const [dir, name] of [
     ['runs', 'runs'],
     ['results', 'pool'],
+    ['baselines', 'baseline'],
   ] as const) {
     let files: string[] = [];
     try {

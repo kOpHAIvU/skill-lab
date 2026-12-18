@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ingest, ingestSummary, type ApiRun, type GitHubApi } from '@skill-lab/ingest';
+import { ingest, ingestSummary, outlierReason, type ApiRun, type GitHubApi } from '@skill-lab/ingest';
 import type { Operator } from '@skill-lab/planner';
 import type { Results } from '@skill-lab/qualify';
-import { checkRegistry, readPool, readRuns } from '@skill-lab/registry';
+import { checkRegistry, readBaseline, readPool, readRuns, writeBaseline } from '@skill-lab/registry';
 import { loadTestSet, TEST_SETS_DIR } from '@skill-lab/test-sets';
 
 const SETS = fileURLToPath(TEST_SETS_DIR);
@@ -338,5 +338,122 @@ describe('ingest', () => {
     // The deleted run's results stay pooled: they were valid when signed; the dispute is for a maintainer to decide.
     expect(pool?.runs).toHaveLength(180);
     expect(await checkRegistry(root)).toEqual([]);
+  });
+});
+
+describe('ingest L4', () => {
+  const usage = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const benchRun = (arm: 'with' | 'without', passed: boolean, cost: number) => ({
+    arm,
+    status: 'ok' as const,
+    passed,
+    checks: [
+      { type: 'file_exists' as const, label: 'spec exists', status: passed ? ('pass' as const) : ('fail' as const) },
+    ],
+    timed_out: false,
+    turns: 3,
+    usage,
+    cost_usd: cost,
+    duration_ms: 60_000,
+    skills_used: arm === 'with' ? ['spec-writer'] : [],
+  });
+  const withBench = (source: string, runId: number, withoutCost: number): Results => {
+    const r = results(source, runId);
+    r.skills[0]!.benchmark = {
+      test_set: 'write-spec@1',
+      model: 'model-ref',
+      workflow_version: 1,
+      partial: false,
+      cases: [
+        {
+          name: 'rate-limit-spec',
+          baseline_reused: false,
+          planned_runs: 5,
+          stopped_at: 3,
+          runs: [0, 1, 2].flatMap(() => [benchRun('with', true, 0.05), benchRun('without', false, withoutCost)]),
+        },
+      ],
+    };
+    return r;
+  };
+
+  it('pools both arms with the skill, and "without" runs into the shared baseline, holding outliers', async () => {
+    const root = await registry([
+      { owner: 'author', repo: 'skills' },
+      { owner: 'fork', repo: 'skills' },
+    ]);
+    const seed = Array.from({ length: 10 }, (_, i) => ({
+      source: 'other/repo',
+      run_id: i + 1,
+      attempt: 1,
+      workflow_version: 1,
+      created_at: '2026-12-10T00:00:00Z',
+      status: 'ok' as const,
+      passed: false,
+      cost_usd: 0.05 + (i % 2) * 0.01,
+      duration_ms: 60_000 + i * 1000,
+    }));
+    await writeBaseline(root, {
+      version: 1,
+      model: 'model-ref',
+      test_set: 'write-spec@1',
+      case: 'rate-limit-spec',
+      runs: seed,
+      updated_at: '2026-12-10T00:00:00Z',
+    });
+    const { gh } = fakeGitHub({
+      runs: { 'author/skills': [apiRun(7)], 'fork/skills': [apiRun(9)] },
+      artifacts: {
+        'author/skills#7': withBench('author/skills', 7, 0.055),
+        'fork/skills#9': withBench('fork/skills', 9, 5),
+      },
+    });
+    const report = await ingest({
+      registry: root,
+      testSets: SETS,
+      operator,
+      github: gh,
+      now: at('2026-12-18T11:00:00Z'),
+    });
+    await ingest({ registry: root, testSets: SETS, operator, github: gh, now: at('2026-12-18T12:00:00Z') });
+    expect(report).toMatchObject({ baseline_runs: 6, held: 3 });
+
+    const pool = await readPool(root, HASH, 'model-ref', 'write-spec@1');
+    expect(pool?.bench_runs).toHaveLength(12);
+    expect(pool?.bench_runs?.[0]).toMatchObject({
+      case: 'rate-limit-spec',
+      arm: 'with',
+      skill_used: true,
+      stopped_at: 3,
+    });
+    expect(pool?.bench_runs?.find((r) => r.arm === 'without')?.failed_checks).toEqual(['spec exists']);
+
+    const base = await readBaseline(root, 'model-ref', 'write-spec@1', 'rate-limit-spec');
+    expect(base?.runs).toHaveLength(16);
+    expect(base?.runs.filter((r) => r.held).map((r) => r.source)).toEqual([
+      'fork/skills',
+      'fork/skills',
+      'fork/skills',
+    ]);
+    expect(base?.runs.find((r) => r.held)?.held).toMatch(/cost_usd 5 is more than 3 SD/);
+    expect(await checkRegistry(root)).toEqual([]);
+    expect(ingestSummary(report)).toMatch(/6 "without skill" runs added to shared baselines; 3 held as outliers/);
+  });
+
+  it('judges outliers only once the pool has 10 usable runs', () => {
+    const run = { cost_usd: 99, duration_ms: 1 };
+    const pool = Array.from({ length: 9 }, (_, i) => ({
+      source: 's/r',
+      run_id: i + 1,
+      attempt: 1,
+      workflow_version: 1,
+      created_at: '2026-12-10T00:00:00Z',
+      status: 'ok' as const,
+      passed: true,
+      cost_usd: 0.05 + i * 0.001,
+      duration_ms: 1000,
+    }));
+    expect(outlierReason(run, pool)).toBeUndefined();
+    expect(outlierReason(run, [...pool, { ...pool[0]!, run_id: 99 }])).toMatch(/cost_usd/);
   });
 });

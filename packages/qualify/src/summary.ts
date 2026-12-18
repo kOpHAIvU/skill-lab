@@ -3,6 +3,7 @@ import { lintSkill, type RepoContext } from '@skill-lab/lint-core';
 import { formatPlan } from '@skill-lab/planner';
 import { screen } from '@skill-lab/safety';
 import { formatRate, scoreTrigger, triggerFixes, type TriggerScore } from '@skill-lab/scoring';
+import type { BenchStepResult } from './bench.js';
 import type { QualifyOutput, TriggerStepResult } from './qualify.js';
 
 /** Fixes shown per skill in the job summary; results.json and the report keep them all. */
@@ -41,6 +42,33 @@ function scoreLine(label: string, s: TriggerScore | undefined, step: TriggerStep
 }
 
 /** The job summary (spec §10.2 step 10): plan, spend, and the fix list, as Markdown. */
+/** L4 per case: passing runs per arm; G3 itself is scored by ingest over every pooled run (spec §9.3). */
+export function benchLines(b: BenchStepResult): string[] {
+  const rate = (runs: BenchStepResult['cases'][number]['runs'], arm: 'with' | 'without') => {
+    const scored = runs.filter((r) => r.arm === arm && r.status === 'ok');
+    return `${scored.filter((r) => r.passed).length}/${scored.length}`;
+  };
+  const out = [
+    `- **L4 benchmark (${b.test_set}, ${b.model})${b.partial ? ', some cases only: G3 cannot pass' : ''}:** passing runs with and without the skill. G3 is scored when the results are published.`,
+    '',
+    '| Case | With skill | Without | Note |',
+    '|---|---|---|---|',
+  ];
+  for (const c of b.cases) {
+    const infra = c.runs.filter((r) => r.status === 'infra').length;
+    const notes = [
+      c.baseline_reused ? 'shared baseline' : '',
+      c.stopped_at !== null ? `stopped early at ${c.stopped_at}` : '',
+      infra ? `${infra} infra ${infra === 1 ? 'failure' : 'failures'} left out` : '',
+    ].filter(Boolean);
+    row(out, c.name, rate(c.runs, 'with'), c.baseline_reused ? '(pool)' : rate(c.runs, 'without'), notes.join('; '));
+  }
+  out.push('');
+  return out;
+}
+
+const row = (out: string[], ...cells: string[]) => out.push(`| ${cells.map(cell).join(' | ')} |`);
+
 export function summarize(out: QualifyOutput, repo: RepoContext = {}): string {
   const lines: string[] = ['# Skill Lab', ''];
   const r = out.results;
@@ -98,6 +126,7 @@ export function summarize(out: QualifyOutput, repo: RepoContext = {}): string {
         // Quick-check fixes only when L3 did not run: L3 covers the same prompts with more runs.
         if (score && (kind === 'full' || !result.trigger)) fixes.push(...triggerFixes(score, where));
       }
+      if (result.benchmark) lines.push(...benchLines(result.benchmark));
     }
     for (const s of sp.skipped) lines.push(`- L${s.level} skipped: ${s.detail}`);
     lines.push('');

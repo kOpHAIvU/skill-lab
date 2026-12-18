@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kOpHAIvU/skill-lab/registry/baseline.schema.json",
+  "title": "registry/baselines/<model>/<test-set>/<case>.json",
+  "description": "Shared \"without skill\" runs of one benchmark case (spec §10.3), from signed qualify runs of every author.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "model", "test_set", "case", "runs", "updated_at"],
+  "properties": {
+    "version": { "const": 1 },
+    "model": { "type": "string", "minLength": 1 },
+    "test_set": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*@[1-9][0-9]*$" },
+    "case": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "run_id", "attempt", "workflow_version", "created_at", "status", "passed", "cost_usd", "duration_ms"],
+        "properties": {
+          "source": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
+          "run_id": { "type": "integer", "minimum": 1 },
+          "attempt": { "type": "integer", "minimum": 1 },
+          "workflow_version": { "type": "integer", "minimum": 1 },
+          "created_at": { "type": "string", "format": "date-time" },
+          "status": { "enum": ["ok", "infra"] },
+          "passed": { "type": "boolean" },
+          "cost_usd": { "type": ["number", "null"] },
+          "duration_ms": { "type": "integer", "minimum": 0 },
+          "held": {
+            "type": "string",
+            "description": "Why the run is held for maintainer review (an outlier); held runs are not reused or scored."
+          }
+        }
+      }
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

@@ -6,12 +6,17 @@ import { parseArgs } from 'node:util';
 import { loadRepoContext } from '@skill-lab/lint-core';
 import { ConfigError, loadOperator, parseConfig, PlanError } from '@skill-lab/planner';
 import { checkResults, qualify, summarize } from '@skill-lab/qualify';
+import { buildBenchImage, CLAUDE_CODE_VERSION } from '@skill-lab/runner';
 import { TEST_SETS_DIR } from '@skill-lab/test-sets';
+
+/** registry/ in this checkout: qualify.yml checks Skill Lab out at the pinned commit, so baselines come from there. */
+const REGISTRY_DIR = new URL('../../../registry/', import.meta.url);
 
 export const qualifyUsage = `Usage: skill-lab qualify [options]
 
-Runs the checks .skill-lab.yml asks for, as qualify.yml does: L0 for every skill, then the planned L1-L3 calls with
+Runs the checks .skill-lab.yml asks for, as qualify.yml does: L0 for every skill, then the planned L1-L4 calls with
 your own Claude credentials (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN), within the config's budget.
+L4 reuses shared baselines and stops cases early once the outcome is one-sided.
 
 Options:
   --root <dir>          The repo with the skills (default: current folder)
@@ -20,6 +25,9 @@ Options:
   --out <file>          Write results.json here (not written on a dry run)
   --summary <file>      Write the Markdown summary here instead of stdout
   --concurrency <n>     Claude runs at a time (default 4)
+  --sandbox <kind>      Where L4 benchmark runs execute: local (default) or docker, a fresh container per run
+                        behind an egress proxy (qualify.yml uses docker)
+  --registry <dir>      Skill Lab registry with the shared baselines (default: the one in this checkout)
   -h, --help            Show this help
 
 Exit codes: 0 done (see the summary for results), 2 usage or config error.
@@ -44,6 +52,8 @@ export async function runQualify(args: string[], cwd = process.cwd()): Promise<Q
         out: { type: 'string' },
         summary: { type: 'string' },
         concurrency: { type: 'string' },
+        sandbox: { type: 'string', default: 'local' },
+        registry: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     }));
@@ -55,6 +65,10 @@ export async function runQualify(args: string[], cwd = process.cwd()): Promise<Q
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) {
     return { code: 2, out: `--concurrency must be a whole number from 1 to 16.\n\n${qualifyUsage}` };
   }
+  if (values.sandbox !== 'local' && values.sandbox !== 'docker') {
+    return { code: 2, out: `Unknown sandbox: ${values.sandbox}\n\n${qualifyUsage}` };
+  }
+  const benchImage = `skill-lab-bench:${CLAUDE_CODE_VERSION}`;
   const root = resolve(cwd, values.root ?? '.');
   const file = values.config ? resolve(cwd, values.config) : join(root, '.skill-lab.yml');
 
@@ -83,6 +97,13 @@ export async function runQualify(args: string[], cwd = process.cwd()): Promise<Q
       },
       env: process.env,
       concurrency,
+      registryDir: values.registry ? resolve(cwd, values.registry) : fileURLToPath(REGISTRY_DIR),
+      ...(values.sandbox === 'docker'
+        ? {
+            benchImage,
+            buildBenchImage: () => buildBenchImage({ tag: benchImage, claudeCodeVersion: CLAUDE_CODE_VERSION }),
+          }
+        : {}),
       ...(process.env['SKILL_LAB_CLAUDE'] ? { command: process.env['SKILL_LAB_CLAUDE'] } : {}),
     });
     if (out.results && values.out) {

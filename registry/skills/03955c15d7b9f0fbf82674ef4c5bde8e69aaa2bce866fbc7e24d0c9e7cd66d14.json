@@ -16,7 +16,7 @@
       "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
       "path": "skills/style-guide-vi",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-23"
+      "last_seen": "2026-12-24"
     }
   ],
   "g0": {
@@ -31,5 +31,5 @@
   "findings": [],
   "fixes": [],
   "verdict": "Validated",
-  "checked_at": "2026-12-23T09:54:04.636Z"
+  "checked_at": "2026-12-24T10:15:06.293Z"
 }

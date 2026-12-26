@@ -16,7 +16,7 @@
       "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
       "path": "skills/humanizer-vi",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-26"
     }
   ],
   "g0": {
@@ -55,5 +55,5 @@
     }
   ],
   "verdict": "Invalid",
-  "checked_at": "2026-12-25T10:24:18.777Z"
+  "checked_at": "2026-12-26T09:51:45.368Z"
 }

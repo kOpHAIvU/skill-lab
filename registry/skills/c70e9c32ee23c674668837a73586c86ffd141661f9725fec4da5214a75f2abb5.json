@@ -16,7 +16,7 @@
       "sha": "1e01e7153fee364a90d7530def259923908bb6a7",
       "path": "skills/grammar-checker-vi",
       "first_seen": "2026-12-18",
-      "last_seen": "2027-01-01"
+      "last_seen": "2027-01-02"
     }
   ],
   "g0": {
@@ -31,5 +31,5 @@
   "findings": [],
   "fixes": [],
   "verdict": "Validated",
-  "checked_at": "2027-01-01T10:58:32.502Z"
+  "checked_at": "2027-01-02T10:16:11.054Z"
 }
